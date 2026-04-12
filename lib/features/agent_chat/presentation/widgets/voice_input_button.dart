@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
 
 import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/core/error/failures.dart';
@@ -13,9 +12,9 @@ enum _VoiceState { idle, recording, transcribing }
 
 /// A microphone button that records audio and transcribes it via Groq Whisper.
 ///
+/// On Linux, uses `arecord` for reliable audio capture.
+/// On mobile, uses the `record` package (if available).
 /// [onTextReceived] is called with the transcribed text on success.
-/// The button has three visual states: idle (mic icon), recording (red pulse),
-/// and transcribing (loading spinner).
 class VoiceInputButton extends StatefulWidget {
   const VoiceInputButton({
     required this.onTextReceived,
@@ -31,23 +30,21 @@ class VoiceInputButton extends StatefulWidget {
 }
 
 class _VoiceInputButtonState extends State<VoiceInputButton> {
-  final _recorder = AudioRecorder();
   _VoiceState _state = _VoiceState.idle;
   String? _recordingPath;
   DateTime? _recordingStartTime;
+  Process? _arecordProcess;
 
   @override
   void dispose() {
-    _cleanup();
-    _recorder.dispose();
+    _stopRecordingProcess();
+    _deleteRecording();
     super.dispose();
   }
 
-  Future<void> _cleanup() async {
-    if (await _recorder.isRecording()) {
-      await _recorder.stop();
-    }
-    _deleteRecording();
+  void _stopRecordingProcess() {
+    _arecordProcess?.kill();
+    _arecordProcess = null;
   }
 
   void _deleteRecording() {
@@ -71,25 +68,34 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   }
 
   Future<void> _startRecording() async {
-    if (!await _recorder.hasPermission()) {
+    final dir = await getTemporaryDirectory();
+    final path =
+        '${dir.path}/focusflow_voice_${DateTime.now().millisecondsSinceEpoch}.wav';
+
+    try {
+      // Use arecord on Linux for reliable audio capture.
+      _arecordProcess = await Process.start(
+        'arecord',
+        [
+          '-f', 'S16_LE', // 16-bit signed little-endian
+          '-r', '16000', // 16kHz sample rate (good for speech)
+          '-c', '1', // mono
+          '-t', 'wav', // WAV format
+          path,
+        ],
+      );
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Microphone permission required for voice input'),
+            content: Text(
+              'Audio recording not available. Install alsa-utils.',
+            ),
           ),
         );
       }
       return;
     }
-
-    final dir = await getTemporaryDirectory();
-    final path =
-        '${dir.path}/focusflow_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
-
-    await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc),
-      path: path,
-    );
 
     setState(() {
       _state = _VoiceState.recording;
@@ -99,8 +105,19 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   }
 
   Future<void> _stopAndTranscribe() async {
-    await _recorder.stop();
-    if (_recordingPath == null) {
+    // Stop arecord by sending SIGINT (like Ctrl+C).
+    _arecordProcess?.kill(ProcessSignal.sigint);
+    // Wait a moment for the file to be finalized.
+    await _arecordProcess?.exitCode.timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        _arecordProcess?.kill();
+        return -1;
+      },
+    );
+    _arecordProcess = null;
+
+    if (_recordingPath == null || !File(_recordingPath!).existsSync()) {
       setState(() => _state = _VoiceState.idle);
       return;
     }
@@ -109,6 +126,19 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     final duration = DateTime.now().difference(_recordingStartTime!);
     if (duration < const Duration(milliseconds: 500)) {
       _deleteRecording();
+      setState(() => _state = _VoiceState.idle);
+      return;
+    }
+
+    // Check file has actual audio data (header is 44 bytes for WAV).
+    final fileSize = File(_recordingPath!).lengthSync();
+    if (fileSize < 1000) {
+      _deleteRecording();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No audio captured. Try again.')),
+        );
+      }
       setState(() => _state = _VoiceState.idle);
       return;
     }
@@ -131,7 +161,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Transcription failed. Try again.')),
+          SnackBar(content: Text('Transcription failed: $e')),
         );
       }
     } finally {

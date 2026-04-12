@@ -6,8 +6,10 @@ import 'package:focusflow/core/error/failures.dart';
 /// Builds a [MultipartFile] from a file path.
 typedef MultipartFileBuilder = Future<MultipartFile> Function(String filePath);
 
-Future<MultipartFile> _defaultMultipartFileBuilder(String filePath) =>
-    MultipartFile.fromFile(filePath, filename: 'audio.m4a');
+Future<MultipartFile> _defaultMultipartFileBuilder(String filePath) {
+  final ext = filePath.split('.').last;
+  return MultipartFile.fromFile(filePath, filename: 'audio.$ext');
+}
 
 /// Transcribes audio files using Groq's free Whisper API.
 ///
