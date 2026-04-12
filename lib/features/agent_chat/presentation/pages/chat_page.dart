@@ -8,6 +8,7 @@ import 'package:focusflow/features/agent_chat/presentation/pages/llm_settings_pa
 import 'package:focusflow/features/agent_chat/presentation/states/chat_state.dart';
 import 'package:focusflow/features/agent_chat/presentation/viewmodels/chat_viewmodel.dart';
 import 'package:focusflow/features/agent_chat/presentation/widgets/chat_bubble.dart';
+import 'package:focusflow/features/agent_chat/presentation/widgets/voice_input_button.dart';
 
 /// Full-screen agent chat page.
 ///
@@ -434,6 +435,7 @@ class _InputBar extends StatelessWidget {
             child: TextField(
               controller: controller,
               focusNode: focusNode,
+              style: TextStyle(color: colorScheme.onSurface),
               textInputAction: TextInputAction.send,
               textCapitalization: TextCapitalization.sentences,
               maxLines: 4,
@@ -454,7 +456,18 @@ class _InputBar extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
+          VoiceInputButton(
+            onTextReceived: (text) {
+              final current = controller.text;
+              controller.text = current.isEmpty ? text : '$current $text';
+              controller.selection = TextSelection.collapsed(
+                offset: controller.text.length,
+              );
+            },
+            disabled: isTyping,
+          ),
+          const SizedBox(width: 4),
           IconButton.filled(
             onPressed: isTyping ? null : onSend,
             icon: const Icon(Icons.send),
