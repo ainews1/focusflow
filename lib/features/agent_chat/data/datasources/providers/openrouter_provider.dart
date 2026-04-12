@@ -114,20 +114,43 @@ class OpenRouterProvider implements LlmProvider {
       if (tools.isNotEmpty) 'tools': _convertTools(tools),
     };
 
-    final response = await _dio.post<ResponseBody>(
-      _apiUrl,
-      data: jsonEncode(body),
-      options: Options(
-        headers: {
-          'Authorization': 'Bearer $apiKey',
-          'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
-          'HTTP-Referer': 'https://focusflow.app',
-          'X-Title': 'FocusFlow',
-        },
-        responseType: ResponseType.stream,
-      ),
-    );
+    late final Response<ResponseBody> response;
+    try {
+      response = await _dio.post<ResponseBody>(
+        _apiUrl,
+        data: jsonEncode(body),
+        options: Options(
+          headers: {
+            'Authorization': 'Bearer $apiKey',
+            'Content-Type': 'application/json',
+            'Accept': 'text/event-stream',
+            'HTTP-Referer': 'https://focusflow.app',
+            'X-Title': 'FocusFlow',
+          },
+          responseType: ResponseType.stream,
+          validateStatus: (_) => true,
+        ),
+      );
+    } on DioException catch (e) {
+      throw Exception(e.message ?? 'Connection failed: ${e.type.name}');
+    }
+
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      final errorBytes = <int>[];
+      await for (final chunk in response.data!.stream) {
+        errorBytes.addAll(chunk);
+      }
+      final errorBody = utf8.decode(errorBytes);
+      try {
+        final errorJson = jsonDecode(errorBody) as Map<String, dynamic>;
+        final errorObj = errorJson['error'] as Map<String, dynamic>?;
+        final msg = errorObj?['message'] as String? ?? errorBody;
+        throw Exception('${response.statusCode}: $msg');
+      } catch (e) {
+        if (e is Exception && e.toString().contains(':')) rethrow;
+        throw Exception('${response.statusCode}: $errorBody');
+      }
+    }
 
     yield* _parseSseStream(response.data!.stream);
   }

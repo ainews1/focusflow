@@ -96,19 +96,50 @@ class AnthropicProvider implements LlmProvider {
       if (tools.isNotEmpty) 'tools': tools,
     };
 
-    final response = await _dio.post<ResponseBody>(
-      _apiUrl,
-      data: jsonEncode(body),
-      options: Options(
-        headers: {
-          'x-api-key': apiKey,
-          'anthropic-version': _apiVersion,
-          'content-type': 'application/json',
-          'accept': 'text/event-stream',
-        },
-        responseType: ResponseType.stream,
-      ),
-    );
+    late final Response<ResponseBody> response;
+    try {
+      response = await _dio.post<ResponseBody>(
+        _apiUrl,
+        data: jsonEncode(body),
+        options: Options(
+          headers: {
+            'x-api-key': apiKey,
+            'anthropic-version': _apiVersion,
+            'content-type': 'application/json',
+            'accept': 'text/event-stream',
+          },
+          responseType: ResponseType.stream,
+          // Accept all status codes so we can read error bodies.
+          validateStatus: (_) => true,
+        ),
+      );
+    } on DioException catch (e) {
+      throw Exception(
+        e.message ?? 'Connection failed: ${e.type.name}',
+      );
+    }
+
+    // Read the body for non-2xx responses to surface the actual API error.
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      final errorBytes = <int>[];
+      await for (final chunk in response.data!.stream) {
+        errorBytes.addAll(chunk);
+      }
+      final errorBody = utf8.decode(errorBytes);
+      try {
+        final errorJson = jsonDecode(errorBody) as Map<String, dynamic>;
+        final errorObj = errorJson['error'] as Map<String, dynamic>?;
+        final msg = errorObj?['message'] as String? ?? errorBody;
+        throw Exception(
+          '${response.statusCode}: $msg',
+        );
+      } catch (e) {
+        if (e is Exception && e.toString().contains(':')) rethrow;
+        throw Exception(
+          '${response.statusCode}: $errorBody',
+        );
+      }
+    }
 
     final stream = response.data!.stream;
     final buffer = StringBuffer();

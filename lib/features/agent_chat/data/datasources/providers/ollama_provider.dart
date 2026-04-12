@@ -102,16 +102,31 @@ class OllamaProvider implements LlmProvider {
       if (tools.isNotEmpty) 'tools': _convertTools(tools),
     };
 
-    final response = await _dio.post<ResponseBody>(
-      url,
-      data: jsonEncode(body),
-      options: Options(
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        responseType: ResponseType.stream,
-      ),
-    );
+    late final Response<ResponseBody> response;
+    try {
+      response = await _dio.post<ResponseBody>(
+        url,
+        data: jsonEncode(body),
+        options: Options(
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          responseType: ResponseType.stream,
+          validateStatus: (_) => true,
+        ),
+      );
+    } on DioException catch (e) {
+      throw Exception(e.message ?? 'Connection failed: ${e.type.name}');
+    }
+
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      final errorBytes = <int>[];
+      await for (final chunk in response.data!.stream) {
+        errorBytes.addAll(chunk);
+      }
+      final errorBody = utf8.decode(errorBytes);
+      throw Exception('${response.statusCode}: $errorBody');
+    }
 
     yield* _parseJsonStream(response.data!.stream);
   }

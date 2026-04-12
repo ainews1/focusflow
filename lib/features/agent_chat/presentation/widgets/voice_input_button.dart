@@ -1,20 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/core/error/failures.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/whisper_service.dart';
 
-enum _VoiceState { idle, recording, transcribing }
-
-/// A microphone button that records audio and transcribes it via Groq Whisper.
-///
-/// On Linux, uses `arecord` for reliable audio capture.
-/// On mobile, uses the `record` package (if available).
-/// [onTextReceived] is called with the transcribed text on success.
+/// A microphone button that records audio via pw-record and transcribes via Groq.
 class VoiceInputButton extends StatefulWidget {
   const VoiceInputButton({
     required this.onTextReceived,
@@ -30,144 +22,121 @@ class VoiceInputButton extends StatefulWidget {
 }
 
 class _VoiceInputButtonState extends State<VoiceInputButton> {
-  _VoiceState _state = _VoiceState.idle;
-  String? _recordingPath;
-  DateTime? _recordingStartTime;
-  Process? _arecordProcess;
+  bool _isRecording = false;
+  bool _isTranscribing = false;
+  Process? _process;
+  String? _filePath;
 
   @override
   void dispose() {
-    _stopRecordingProcess();
-    _deleteRecording();
+    _killProcess();
     super.dispose();
   }
 
-  void _stopRecordingProcess() {
-    _arecordProcess?.kill();
-    _arecordProcess = null;
+  void _killProcess() {
+    try {
+      _process?.kill(ProcessSignal.sigint);
+    } catch (_) {}
+    _process = null;
   }
 
-  void _deleteRecording() {
-    if (_recordingPath != null) {
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(SnackBar(
+        content: Text(msg),
+        duration: const Duration(seconds: 4),
+      ));
+  }
+
+  Future<void> _handleTap() async {
+    if (_isTranscribing) return;
+
+    if (!_isRecording) {
+      // === START RECORDING ===
+      final path = '/tmp/focusflow_rec_${DateTime.now().millisecondsSinceEpoch}.wav';
+
       try {
-        File(_recordingPath!).deleteSync();
-      } catch (_) {}
-      _recordingPath = null;
-    }
-  }
-
-  Future<void> _onTap() async {
-    switch (_state) {
-      case _VoiceState.idle:
-        await _startRecording();
-      case _VoiceState.recording:
-        await _stopAndTranscribe();
-      case _VoiceState.transcribing:
-        break;
-    }
-  }
-
-  Future<void> _startRecording() async {
-    final dir = await getTemporaryDirectory();
-    final path =
-        '${dir.path}/focusflow_voice_${DateTime.now().millisecondsSinceEpoch}.wav';
-
-    try {
-      // Use arecord on Linux for reliable audio capture.
-      _arecordProcess = await Process.start(
-        'arecord',
-        [
-          '-f', 'S16_LE', // 16-bit signed little-endian
-          '-r', '16000', // 16kHz sample rate (good for speech)
-          '-c', '1', // mono
-          '-t', 'wav', // WAV format
+        final process = await Process.start('pw-record', [
+          '--format=s16',
+          '--rate=16000',
+          '--channels=1',
           path,
-        ],
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Audio recording not available. Install alsa-utils.',
-            ),
-          ),
+        ]);
+        process.stdout.drain<void>();
+        process.stderr.drain<void>();
+
+        _process = process;
+        _filePath = path;
+        setState(() => _isRecording = true);
+      } catch (e) {
+        _snack('Cannot start recording: $e');
+      }
+    } else {
+      // === STOP RECORDING & TRANSCRIBE ===
+      setState(() {
+        _isRecording = false;
+        _isTranscribing = true;
+      });
+
+      // Stop pw-record
+      try {
+        _process?.kill(ProcessSignal.sigint);
+        await _process?.exitCode.timeout(
+          const Duration(seconds: 3),
+          onTimeout: () { _process?.kill(); return -1; },
         );
+      } catch (_) {}
+      _process = null;
+
+      // Wait for file to be finalized
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+
+      final path = _filePath;
+      _filePath = null;
+
+      if (path == null) {
+        _snack('Error: no file path');
+        setState(() => _isTranscribing = false);
+        return;
       }
-      return;
-    }
 
-    setState(() {
-      _state = _VoiceState.recording;
-      _recordingPath = path;
-      _recordingStartTime = DateTime.now();
-    });
-  }
-
-  Future<void> _stopAndTranscribe() async {
-    // Stop arecord by sending SIGINT (like Ctrl+C).
-    _arecordProcess?.kill(ProcessSignal.sigint);
-    // Wait a moment for the file to be finalized.
-    await _arecordProcess?.exitCode.timeout(
-      const Duration(seconds: 2),
-      onTimeout: () {
-        _arecordProcess?.kill();
-        return -1;
-      },
-    );
-    _arecordProcess = null;
-
-    if (_recordingPath == null || !File(_recordingPath!).existsSync()) {
-      setState(() => _state = _VoiceState.idle);
-      return;
-    }
-
-    // Discard recordings shorter than 0.5 seconds.
-    final duration = DateTime.now().difference(_recordingStartTime!);
-    if (duration < const Duration(milliseconds: 500)) {
-      _deleteRecording();
-      setState(() => _state = _VoiceState.idle);
-      return;
-    }
-
-    // Check file has actual audio data (header is 44 bytes for WAV).
-    final fileSize = File(_recordingPath!).lengthSync();
-    if (fileSize < 1000) {
-      _deleteRecording();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No audio captured. Try again.')),
-        );
+      final file = File(path);
+      if (!file.existsSync()) {
+        _snack('Error: recording file not found at $path');
+        setState(() => _isTranscribing = false);
+        return;
       }
-      setState(() => _state = _VoiceState.idle);
-      return;
-    }
 
-    setState(() => _state = _VoiceState.transcribing);
+      final size = file.lengthSync();
+      if (size < 1000) {
+        _snack('Error: recording too small ($size bytes). Speak longer.');
+        try { file.deleteSync(); } catch (_) {}
+        setState(() => _isTranscribing = false);
+        return;
+      }
 
-    try {
-      final whisper = getIt<WhisperService>();
-      final locale = Localizations.localeOf(context).languageCode;
-      final text = await whisper.transcribe(_recordingPath!, language: locale);
-      if (mounted) {
-        widget.onTextReceived(text);
-      }
-    } on WhisperTranscriptionFailure catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Transcription failed: $e')),
-        );
-      }
-    } finally {
-      _deleteRecording();
-      if (mounted) {
-        setState(() => _state = _VoiceState.idle);
+      // Transcribing silently — errors shown via snackbar.
+
+      try {
+        final whisper = getIt<WhisperService>();
+        final locale = Localizations.localeOf(context).languageCode;
+        final text = await whisper.transcribe(path, language: locale);
+
+        if (mounted && text.isNotEmpty) {
+          widget.onTextReceived(text);
+          // Text inserted into field silently.
+        } else {
+          _snack('Error: empty transcription result');
+        }
+      } on WhisperTranscriptionFailure catch (e) {
+        _snack(e.message);
+      } catch (e) {
+        _snack('Transcription error: $e');
+      } finally {
+        try { File(path).deleteSync(); } catch (_) {}
+        if (mounted) setState(() => _isTranscribing = false);
       }
     }
   }
@@ -176,41 +145,32 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return switch (_state) {
-      _VoiceState.transcribing => SizedBox(
-          width: 40,
-          height: 40,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: colorScheme.primary,
-            ),
+    if (_isTranscribing) {
+      return SizedBox(
+        width: 40,
+        height: 40,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: CircularProgressIndicator(
+            strokeWidth: 2.5,
+            color: colorScheme.primary,
           ),
         ),
-      _VoiceState.recording => IconButton(
-          onPressed: _onTap,
-          icon: const Icon(Icons.mic)
-              .animate(onPlay: (c) => c.repeat())
-              .scale(
-                begin: const Offset(1, 1),
-                end: const Offset(1.2, 1.2),
-                duration: 600.ms,
-              )
-              .then()
-              .scale(
-                begin: const Offset(1.2, 1.2),
-                end: const Offset(1, 1),
-                duration: 600.ms,
-              ),
-          color: colorScheme.error,
-          tooltip: 'Stop recording',
-        ),
-      _VoiceState.idle => IconButton(
-          onPressed: widget.disabled ? null : _onTap,
-          icon: const Icon(Icons.mic),
-          tooltip: 'Voice input',
-        ),
-    };
+      );
+    }
+
+    if (_isRecording) {
+      return IconButton(
+        onPressed: _handleTap,
+        icon: Icon(Icons.stop_circle, color: colorScheme.error, size: 28),
+        tooltip: 'Stop recording',
+      );
+    }
+
+    return IconButton(
+      onPressed: widget.disabled ? null : _handleTap,
+      icon: const Icon(Icons.mic),
+      tooltip: 'Voice input',
+    );
   }
 }

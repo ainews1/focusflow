@@ -16,7 +16,7 @@ import 'package:focusflow/features/task/domain/repositories/task_repository.dart
 
 const _uuid = Uuid();
 
-@Injectable(as: ChatRepository)
+@LazySingleton(as: ChatRepository)
 class ChatRepositoryImpl implements ChatRepository {
   ChatRepositoryImpl({
     required this.chatApiService,
