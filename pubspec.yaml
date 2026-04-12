@@ -67,7 +67,7 @@ dependencies:
   collection: ^1.18.0
 
   # Audio Recording
-  record: ^5.1.2
+  record: ^6.2.0
 
   # Persistence
   shared_preferences: ^2.2.3
