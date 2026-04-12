@@ -35,6 +35,10 @@ sealed class Failure with _$Failure {
     String? message,
   }) = UnauthorizedFailure;
 
+  const factory Failure.whisperTranscription({
+    required String message,
+  }) = WhisperTranscriptionFailure;
+
   const factory Failure.unexpected({
     required String message,
     Object? error,
