@@ -37,7 +37,7 @@ void main() {
 
   group('WhisperService.transcribe', () {
     test('throws WhisperTranscriptionFailure when no API key', () async {
-      when(() => mockStorage.read(key: 'openai_api_key'))
+      when(() => mockStorage.read(key: 'groq_api_key'))
           .thenAnswer((_) async => null);
 
       expect(
@@ -47,7 +47,7 @@ void main() {
     });
 
     test('sends multipart POST and returns transcribed text', () async {
-      when(() => mockStorage.read(key: 'openai_api_key'))
+      when(() => mockStorage.read(key: 'groq_api_key'))
           .thenAnswer((_) async => 'sk-test-key');
 
       when(() => mockDio.post<Map<String, dynamic>>(
@@ -70,11 +70,11 @@ void main() {
             options: captureAny(named: 'options'),
           )).captured;
 
-      expect(captured[0], 'https://api.openai.com/v1/audio/transcriptions');
+      expect(captured[0], 'https://api.groq.com/openai/v1/audio/transcriptions');
     });
 
     test('throws WhisperTranscriptionFailure on empty response', () async {
-      when(() => mockStorage.read(key: 'openai_api_key'))
+      when(() => mockStorage.read(key: 'groq_api_key'))
           .thenAnswer((_) async => 'sk-test-key');
 
       when(() => mockDio.post<Map<String, dynamic>>(
@@ -94,7 +94,7 @@ void main() {
     });
 
     test('throws WhisperTranscriptionFailure on DioException', () async {
-      when(() => mockStorage.read(key: 'openai_api_key'))
+      when(() => mockStorage.read(key: 'groq_api_key'))
           .thenAnswer((_) async => 'sk-test-key');
 
       when(() => mockDio.post<Map<String, dynamic>>(

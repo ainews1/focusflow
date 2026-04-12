@@ -66,8 +66,8 @@ dependencies:
   rxdart: ^0.28.0
   collection: ^1.18.0
 
-  # Speech Recognition
-  speech_to_text: ^7.0.0
+  # Audio Recording
+  record: ^6.2.0
 
   # Persistence
   shared_preferences: ^2.2.3

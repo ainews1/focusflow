@@ -9,7 +9,10 @@ typedef MultipartFileBuilder = Future<MultipartFile> Function(String filePath);
 Future<MultipartFile> _defaultMultipartFileBuilder(String filePath) =>
     MultipartFile.fromFile(filePath, filename: 'audio.m4a');
 
-/// Transcribes audio files using OpenAI's Whisper API.
+/// Transcribes audio files using Groq's free Whisper API.
+///
+/// Groq provides free access to the Whisper speech-to-text model.
+/// Get a free API key at https://console.groq.com/keys
 class WhisperService {
   WhisperService({
     required Dio dio,
@@ -24,8 +27,9 @@ class WhisperService {
   final FlutterSecureStorage _secureStorage;
   final MultipartFileBuilder _multipartFileBuilder;
 
-  static const _endpoint = 'https://api.openai.com/v1/audio/transcriptions';
-  static const _apiKeyStorageKey = 'openai_api_key';
+  static const _endpoint =
+      'https://api.groq.com/openai/v1/audio/transcriptions';
+  static const _apiKeyStorageKey = 'groq_api_key';
 
   /// Transcribe an audio file at [filePath] to text.
   ///
@@ -37,7 +41,9 @@ class WhisperService {
     final apiKey = await _secureStorage.read(key: _apiKeyStorageKey);
     if (apiKey == null || apiKey.isEmpty) {
       throw const Failure.whisperTranscription(
-        message: 'Add your OpenAI API key in Chat Settings to use voice input',
+        message:
+            'Add your free Groq API key in Chat Settings to use voice input. '
+            'Get one at console.groq.com/keys',
       );
     }
 
@@ -46,7 +52,7 @@ class WhisperService {
 
       final formData = FormData.fromMap({
         'file': multipartFile,
-        'model': 'whisper-1',
+        'model': 'whisper-large-v3-turbo',
         if (language != null) 'language': language,
       });
 
@@ -72,7 +78,7 @@ class WhisperService {
     } on DioException catch (e) {
       throw Failure.whisperTranscription(
         message: e.response?.statusCode == 401
-            ? 'Invalid OpenAI API key. Check Chat Settings.'
+            ? 'Invalid Groq API key. Check Chat Settings.'
             : 'Transcription failed. Check your connection.',
       );
     } catch (e) {

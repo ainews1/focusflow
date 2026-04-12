@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/chat_api_service.dart';
@@ -16,9 +19,12 @@ class LlmSettingsPage extends StatefulWidget {
 
 class _LlmSettingsPageState extends State<LlmSettingsPage> {
   late final ChatApiService _service = getIt<ChatApiService>();
+  late final FlutterSecureStorage _secureStorage =
+      getIt<FlutterSecureStorage>();
   late LlmProviderType _selectedProvider = _service.selectedProviderType;
   late String _selectedModel = _service.selectedModel;
   final Map<LlmProviderType, bool> _hasKey = {};
+  bool _hasGroqKey = false;
 
   @override
   void initState() {
@@ -30,6 +36,8 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
     for (final type in LlmProviderType.values) {
       _hasKey[type] = await _service.hasApiKey(type);
     }
+    final groqKey = await _secureStorage.read(key: 'groq_api_key');
+    _hasGroqKey = groqKey != null && groqKey.isNotEmpty;
     if (mounted) setState(() {});
   }
 
@@ -65,6 +73,20 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Enter your ${config.displayName} API key.'),
+            if (config.apiKeyUrl != null) ...[
+              const Gap(8),
+              GestureDetector(
+                onTap: () => launchUrl(Uri.parse(config.apiKeyUrl!)),
+                child: Text(
+                  'Get your API key from ${config.displayName} →',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.primary,
+                    decoration: TextDecoration.underline,
+                    decorationColor: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
             const Gap(16),
             TextField(
               controller: controller,
@@ -235,9 +257,128 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
               ),
             ),
           ),
+
+          const Gap(24),
+
+          // Voice input (Groq Whisper)
+          Text('Voice Input', style: theme.textTheme.titleMedium),
+          const Gap(8),
+          Card(
+            child: ListTile(
+              leading: Icon(
+                Icons.mic,
+                color: _hasGroqKey
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
+              ),
+              title: const Text('Groq Whisper (Free)'),
+              subtitle: Text(
+                _hasGroqKey
+                    ? 'API key configured — voice input enabled'
+                    : 'Add a free Groq API key to enable voice input',
+                style: TextStyle(
+                  color: _hasGroqKey
+                      ? colorScheme.onSurfaceVariant
+                      : colorScheme.error,
+                ),
+              ),
+              trailing: IconButton(
+                icon: Icon(
+                  _hasGroqKey ? Icons.key : Icons.key_off,
+                  size: 20,
+                ),
+                onPressed: _showGroqKeyDialog,
+                tooltip: 'Manage Groq API key',
+              ),
+            ),
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _showGroqKeyDialog() async {
+    final controller = TextEditingController();
+    final existingKey =
+        await _secureStorage.read(key: 'groq_api_key');
+    if (existingKey != null && existingKey.isNotEmpty) {
+      controller.text = existingKey;
+    }
+
+    if (!mounted) return;
+
+    final result = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Groq API Key (Free)'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Groq provides free Whisper speech-to-text. '
+              'Get a free API key:',
+            ),
+            const Gap(8),
+            GestureDetector(
+              onTap: () =>
+                  launchUrl(Uri.parse('https://console.groq.com/keys')),
+              child: Text(
+                'console.groq.com/keys →',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.primary,
+                  decoration: TextDecoration.underline,
+                  decorationColor: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
+            const Gap(16),
+            TextField(
+              controller: controller,
+              obscureText: true,
+              decoration: const InputDecoration(
+                hintText: 'gsk_...',
+                labelText: 'API Key',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              await _secureStorage.write(
+                  key: 'groq_api_key', value: '');
+              if (context.mounted) Navigator.pop(context, '');
+            },
+            child: Text(
+              'Remove',
+              style:
+                  TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(context, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+
+    if (result != null) {
+      if (result.isNotEmpty) {
+        await _secureStorage.write(
+            key: 'groq_api_key', value: result);
+      }
+      _hasGroqKey = result.isNotEmpty;
+      if (mounted) setState(() {});
+    }
   }
 
   IconData _iconForProvider(LlmProviderType type) {
