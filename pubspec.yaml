@@ -66,11 +66,17 @@ dependencies:
   rxdart: ^0.28.0
   collection: ^1.18.0
 
+  # Audio Recording
+  record: ^5.1.2
+
   # Persistence
   shared_preferences: ^2.2.3
 
   # Secure Storage (API keys)
   flutter_secure_storage: ^10.0.0
+
+  # URL Launcher
+  url_launcher: ^6.2.5
 
 dev_dependencies:
   flutter_test:
