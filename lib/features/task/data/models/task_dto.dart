@@ -62,6 +62,7 @@ class TaskDto {
   final bool isRecurring;
   final String? recurringRule;
   final String? parentTaskId;
+  final bool isGoal;
   final List<TagDto> tags;
 
   /// ISO 8601 strings.
@@ -82,6 +83,7 @@ class TaskDto {
     this.isRecurring = false,
     this.recurringRule,
     this.parentTaskId,
+    this.isGoal = false,
     this.tags = const [],
     required this.createdAt,
     required this.updatedAt,
@@ -109,6 +111,7 @@ class TaskDto {
         isRecurring: isRecurring,
         recurringRule: recurringRule,
         parentTaskId: parentTaskId,
+        isGoal: isGoal,
         tags: tags.map((t) => t.toEntity()).toList(),
         createdAt: DateTime.parse(createdAt),
         updatedAt: DateTime.parse(updatedAt),
@@ -128,6 +131,7 @@ class TaskDto {
         isRecurring: entity.isRecurring,
         recurringRule: entity.recurringRule,
         parentTaskId: entity.parentTaskId,
+        isGoal: entity.isGoal,
         tags: entity.tags.map(TagDto.fromEntity).toList(),
         createdAt: entity.createdAt.toIso8601String(),
         updatedAt: entity.updatedAt.toIso8601String(),

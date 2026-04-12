@@ -158,6 +158,36 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   // ---------------------------------------------------------------------------
+  // Goals & Hierarchy
+  // ---------------------------------------------------------------------------
+
+  @override
+  ResultFuture<List<TaskEntity>> getAllGoals() async {
+    try {
+      final rows = await taskDao.getAllGoals();
+      final entities = await _mapTaskRowsWithTags(rows);
+      return Right(entities);
+    } catch (e, st) {
+      return Left(
+        Failure.database(message: 'Failed to get all goals: $e'),
+      );
+    }
+  }
+
+  @override
+  ResultFuture<List<TaskEntity>> getChildTasks(String parentId) async {
+    try {
+      final rows = await taskDao.getChildTasks(parentId);
+      final entities = await _mapTaskRowsWithTags(rows);
+      return Right(entities);
+    } catch (e, st) {
+      return Left(
+        Failure.database(message: 'Failed to get child tasks: $e'),
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // Streams
   // ---------------------------------------------------------------------------
 
@@ -168,6 +198,13 @@ class TaskRepositoryImpl implements TaskRepository {
         final tags = entry.value.map(_tagDataToEntity).toList();
         return _taskDataToEntity(entry.key, tags: tags);
       }).toList();
+    });
+  }
+
+  @override
+  Stream<List<TaskEntity>> watchAllGoals() {
+    return taskDao.watchAllGoals().asyncMap((goals) async {
+      return _mapTaskRowsWithTags(goals);
     });
   }
 
@@ -224,6 +261,7 @@ class TaskRepositoryImpl implements TaskRepository {
       isRecurring: data.isRecurring,
       recurringRule: data.recurringRule,
       parentTaskId: data.parentTaskId,
+      isGoal: data.isGoal,
       tags: tags,
       createdAt: data.createdAt,
       updatedAt: data.updatedAt,
@@ -253,6 +291,7 @@ class TaskRepositoryImpl implements TaskRepository {
       isRecurring: Value(entity.isRecurring),
       recurringRule: Value(entity.recurringRule),
       parentTaskId: Value(entity.parentTaskId),
+      isGoal: Value(entity.isGoal),
       createdAt: Value(entity.createdAt),
       updatedAt: Value(entity.updatedAt),
     );

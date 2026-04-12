@@ -9,6 +9,8 @@ import 'package:focusflow/features/task/presentation/pages/task_detail_page.dart
 import 'package:focusflow/features/calendar/presentation/pages/calendar_page.dart';
 import 'package:focusflow/features/pomodoro/presentation/pages/pomodoro_page.dart';
 import 'package:focusflow/features/agent_chat/presentation/pages/chat_page.dart';
+import 'package:focusflow/features/goal_tree/presentation/pages/goal_tree_page.dart';
+import 'package:focusflow/features/goal_tree/presentation/pages/goal_detail_page.dart';
 
 part 'app_router.g.dart';
 
@@ -18,6 +20,8 @@ abstract final class AppRoutes {
   static const calendar = '/calendar';
   static const pomodoro = '/pomodoro';
   static const chat = '/chat';
+  static const goals = '/goals';
+  static const goalDetail = '/goals/:id';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -57,7 +61,21 @@ GoRouter appRouter(Ref ref) {
               child: ChatPage(),
             ),
           ),
+          GoRoute(
+            path: AppRoutes.goals,
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: GoalTreePage(),
+            ),
+          ),
         ],
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppRoutes.goalDetail,
+        builder: (context, state) {
+          final goalId = state.pathParameters['id']!;
+          return GoalDetailPage(goalId: goalId);
+        },
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

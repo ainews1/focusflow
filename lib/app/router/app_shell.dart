@@ -12,6 +12,7 @@ class AppShell extends StatelessWidget {
     if (location.startsWith(AppRoutes.calendar)) return 1;
     if (location.startsWith(AppRoutes.pomodoro)) return 2;
     if (location.startsWith(AppRoutes.chat)) return 3;
+    if (location.startsWith(AppRoutes.goals)) return 4;
     return 0;
   }
 
@@ -31,6 +32,8 @@ class AppShell extends StatelessWidget {
               context.go(AppRoutes.pomodoro);
             case 3:
               context.go(AppRoutes.chat);
+            case 4:
+              context.go(AppRoutes.goals);
           }
         },
         destinations: const [
@@ -53,6 +56,11 @@ class AppShell extends StatelessWidget {
             icon: Icon(Icons.chat_outlined),
             selectedIcon: Icon(Icons.chat),
             label: 'Agent',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.account_tree_outlined),
+            selectedIcon: Icon(Icons.account_tree),
+            label: 'Goals',
           ),
         ],
       ),

@@ -18,5 +18,11 @@ abstract interface class TaskRepository {
 
   ResultFuture<List<TaskEntity>> searchTasks(String query);
 
+  ResultFuture<List<TaskEntity>> getAllGoals();
+
+  ResultFuture<List<TaskEntity>> getChildTasks(String parentId);
+
   Stream<List<TaskEntity>> watchAllTasks();
+
+  Stream<List<TaskEntity>> watchAllGoals();
 }

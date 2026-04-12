@@ -35,6 +35,7 @@ abstract class TaskEntity with _$TaskEntity {
     @Default(false) bool isRecurring,
     String? recurringRule,
     String? parentTaskId,
+    @Default(false) bool isGoal,
     @Default([]) List<TagEntity> tags,
     @Default([]) List<TaskEntity> subtasks,
     required DateTime createdAt,

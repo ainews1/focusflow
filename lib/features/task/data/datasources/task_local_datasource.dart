@@ -25,6 +25,7 @@ class TasksTable extends Table {
   TextColumn get parentTaskId => text()
       .nullable()
       .references(TasksTable, #id)();
+  BoolColumn get isGoal => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
 
@@ -203,6 +204,42 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<void> deleteTag(String id) async {
     await (delete(taskTagsTable)..where((tt) => tt.tagId.equals(id))).go();
     await (delete(tagsTable)..where((t) => t.id.equals(id))).go();
+  }
+
+  // ---- Goals & Hierarchy ---------------------------------------------------
+
+  /// Get all root goals (isGoal=true, no parent).
+  Future<List<TasksTableData>> getAllGoals() {
+    return (select(tasksTable)
+          ..where(
+              (t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .get();
+  }
+
+  /// Watch all root goals reactively.
+  Stream<List<TasksTableData>> watchAllGoals() {
+    return (select(tasksTable)
+          ..where(
+              (t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
+          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+        .watch();
+  }
+
+  /// Get direct children of a task/goal.
+  Future<List<TasksTableData>> getChildTasks(String parentId) {
+    return (select(tasksTable)
+          ..where((t) => t.parentTaskId.equals(parentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+  }
+
+  /// Watch direct children of a task/goal reactively.
+  Stream<List<TasksTableData>> watchChildTasks(String parentId) {
+    return (select(tasksTable)
+          ..where((t) => t.parentTaskId.equals(parentId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .watch();
   }
 
   // ---- Search --------------------------------------------------------------
