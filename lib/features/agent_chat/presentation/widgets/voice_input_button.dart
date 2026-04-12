@@ -1,21 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:record/record.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
-import 'package:focusflow/app/di/injection.dart';
-import 'package:focusflow/core/error/failures.dart';
-import 'package:focusflow/features/agent_chat/data/datasources/whisper_service.dart';
+enum _VoiceState { idle, listening }
 
-enum _VoiceState { idle, recording, transcribing }
-
-/// A microphone button that records audio and transcribes it via Whisper.
+/// A microphone button that uses on-device speech recognition.
 ///
-/// [onTextReceived] is called with the transcribed text on success.
-/// The button has three visual states: idle (mic icon), recording (red pulse),
-/// and transcribing (loading spinner).
+/// Tap to start listening, tap again to stop. Recognized text is delivered
+/// via [onTextReceived] as the user speaks (real-time partial results).
 class VoiceInputButton extends StatefulWidget {
   const VoiceInputButton({
     required this.onTextReceived,
@@ -31,44 +23,47 @@ class VoiceInputButton extends StatefulWidget {
 }
 
 class _VoiceInputButtonState extends State<VoiceInputButton> {
-  final _recorder = AudioRecorder();
+  final SpeechToText _speech = SpeechToText();
   _VoiceState _state = _VoiceState.idle;
-  String? _recordingPath;
-  DateTime? _recordingStartTime;
+  bool _initialized = false;
 
   @override
   void dispose() {
-    _cleanup();
-    _recorder.dispose();
+    if (_state == _VoiceState.listening) {
+      _speech.stop();
+    }
     super.dispose();
-  }
-
-  Future<void> _cleanup() async {
-    if (await _recorder.isRecording()) {
-      await _recorder.stop();
-    }
-    if (_recordingPath != null) {
-      final file = File(_recordingPath!);
-      if (await file.exists()) {
-        await file.delete();
-      }
-      _recordingPath = null;
-    }
   }
 
   Future<void> _onTap() async {
     switch (_state) {
       case _VoiceState.idle:
-        await _startRecording();
-      case _VoiceState.recording:
-        await _stopAndTranscribe();
-      case _VoiceState.transcribing:
-        break;
+        await _startListening();
+      case _VoiceState.listening:
+        await _stopListening();
     }
   }
 
-  Future<void> _startRecording() async {
-    if (!await _recorder.hasPermission()) {
+  Future<void> _startListening() async {
+    if (!_initialized) {
+      _initialized = await _speech.initialize(
+        onError: (error) {
+          if (mounted) {
+            setState(() => _state = _VoiceState.idle);
+            if (error.permanent) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content:
+                      Text('Speech recognition not available on this device'),
+                ),
+              );
+            }
+          }
+        },
+      );
+    }
+
+    if (!_initialized) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -79,65 +74,30 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
       return;
     }
 
-    final dir = await getTemporaryDirectory();
-    final path = '${dir.path}/focusflow_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+    final locale = Localizations.localeOf(context).languageCode;
 
-    await _recorder.start(
-      const RecordConfig(encoder: AudioEncoder.aacLc),
-      path: path,
+    await _speech.listen(
+      onResult: (result) {
+        if (result.finalResult && result.recognizedWords.isNotEmpty) {
+          widget.onTextReceived(result.recognizedWords);
+          if (mounted) {
+            setState(() => _state = _VoiceState.idle);
+          }
+        }
+      },
+      localeId: locale,
+      listenMode: ListenMode.dictation,
     );
 
-    setState(() {
-      _state = _VoiceState.recording;
-      _recordingPath = path;
-      _recordingStartTime = DateTime.now();
-    });
+    if (mounted) {
+      setState(() => _state = _VoiceState.listening);
+    }
   }
 
-  Future<void> _stopAndTranscribe() async {
-    final path = await _recorder.stop();
-    if (path == null || _recordingPath == null) {
+  Future<void> _stopListening() async {
+    await _speech.stop();
+    if (mounted) {
       setState(() => _state = _VoiceState.idle);
-      return;
-    }
-
-    final duration = DateTime.now().difference(_recordingStartTime!);
-    if (duration < const Duration(milliseconds: 500)) {
-      await File(_recordingPath!).delete().catchError((_) {});
-      _recordingPath = null;
-      setState(() => _state = _VoiceState.idle);
-      return;
-    }
-
-    setState(() => _state = _VoiceState.transcribing);
-
-    try {
-      final whisper = getIt<WhisperService>();
-      final locale = Localizations.localeOf(context).languageCode;
-      final text = await whisper.transcribe(_recordingPath!, language: locale);
-      if (mounted) {
-        widget.onTextReceived(text);
-      }
-    } on WhisperTranscriptionFailure catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Transcription failed. Try again.')),
-        );
-      }
-    } finally {
-      if (_recordingPath != null) {
-        await File(_recordingPath!).delete().catchError((_) {});
-        _recordingPath = null;
-      }
-      if (mounted) {
-        setState(() => _state = _VoiceState.idle);
-      }
     }
   }
 
@@ -146,18 +106,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return switch (_state) {
-      _VoiceState.transcribing => SizedBox(
-          width: 40,
-          height: 40,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: colorScheme.primary,
-            ),
-          ),
-        ),
-      _VoiceState.recording => IconButton(
+      _VoiceState.listening => IconButton(
           onPressed: _onTap,
           icon: const Icon(Icons.mic)
               .animate(onPlay: (c) => c.repeat())
@@ -173,7 +122,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
                 duration: 600.ms,
               ),
           color: colorScheme.error,
-          tooltip: 'Stop recording',
+          tooltip: 'Stop listening',
         ),
       _VoiceState.idle => IconButton(
           onPressed: widget.disabled ? null : _onTap,
