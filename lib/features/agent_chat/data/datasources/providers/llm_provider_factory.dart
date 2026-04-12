@@ -7,6 +7,7 @@ import 'openai_provider.dart';
 import 'google_provider.dart';
 import 'mistral_provider.dart';
 import 'openrouter_provider.dart';
+import 'groq_provider.dart';
 import 'ollama_provider.dart';
 
 /// Factory that creates the appropriate [LlmProvider] for a given type.
@@ -40,6 +41,10 @@ class LlmProviderFactory {
           secureStorage: _secureStorage,
         ),
       LlmProviderType.openRouter => OpenRouterProvider(
+          dio: _dio,
+          secureStorage: _secureStorage,
+        ),
+      LlmProviderType.groq => GroqProvider(
           dio: _dio,
           secureStorage: _secureStorage,
         ),

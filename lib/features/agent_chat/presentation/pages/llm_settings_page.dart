@@ -139,6 +139,7 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
       LlmProviderType.google => 'AIza...',
       LlmProviderType.mistral => 'API key',
       LlmProviderType.openRouter => 'sk-or-...',
+      LlmProviderType.groq => 'gsk_...',
       LlmProviderType.ollama => 'Not required',
     };
   }
@@ -388,6 +389,7 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
       LlmProviderType.google => Icons.cloud,
       LlmProviderType.mistral => Icons.air,
       LlmProviderType.openRouter => Icons.route,
+      LlmProviderType.groq => Icons.bolt,
       LlmProviderType.ollama => Icons.computer,
     };
   }
