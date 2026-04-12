@@ -577,7 +577,7 @@ class _GraphPainter extends CustomPainter {
       );
 
       // Progress % inside parent nodes
-      if (hasChildren) {
+      if (hasChildren && node.treeNode.progress > 0) {
         final pct = '${(node.treeNode.progress * 100).round()}%';
         final pctStyle = TextStyle(
           color: color.withValues(alpha: isDone ? 1.0 : 0.7),

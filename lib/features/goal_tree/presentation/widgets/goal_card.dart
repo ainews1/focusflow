@@ -136,7 +136,9 @@ class GoalCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            '${(progress * 100).round()}%',
+                            progress > 0
+                                ? '${(progress * 100).round()}%'
+                                : '',
                             style: TextStyle(
                               color: accent,
                               fontSize: 11,
@@ -245,14 +247,16 @@ class _ProgressOrb extends StatelessWidget {
         child: Center(
           child: isDone
               ? Icon(Icons.star_rounded, color: accent, size: 24)
-              : Text(
-                  '${(progress * 100).round()}',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
+              : progress > 0
+                  ? Text(
+                      '${(progress * 100).round()}',
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    )
+                  : const SizedBox.shrink(),
         ),
       ),
     );

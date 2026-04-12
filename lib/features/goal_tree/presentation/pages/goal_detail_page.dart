@@ -465,14 +465,15 @@ class _ProgressHeader extends StatelessWidget {
                   backgroundColor: Colors.white.withValues(alpha: 0.06),
                   color: accent,
                 ),
-                Text(
-                  '${(progress * 100).round()}',
-                  style: TextStyle(
-                    color: accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                if (progress > 0)
+                  Text(
+                    '${(progress * 100).round()}',
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
               ],
             ),
           ),

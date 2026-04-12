@@ -160,14 +160,16 @@ class _ProgressOrb extends StatelessWidget {
         isDone: isDone,
       ),
       child: Center(
-        child: Text(
-          '${(progress * 100).round()}',
-          style: TextStyle(
-            color: color.withValues(alpha: isDone ? 1.0 : 0.8),
-            fontSize: size * 0.35,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+        child: progress > 0
+            ? Text(
+                '${(progress * 100).round()}',
+                style: TextStyle(
+                  color: color.withValues(alpha: isDone ? 1.0 : 0.8),
+                  fontSize: size * 0.35,
+                  fontWeight: FontWeight.w800,
+                ),
+              )
+            : const SizedBox.shrink(),
       ),
     );
   }
