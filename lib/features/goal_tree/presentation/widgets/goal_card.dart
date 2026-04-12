@@ -9,12 +9,14 @@ class GoalCard extends StatelessWidget {
   const GoalCard({
     required this.goal,
     required this.onTap,
+    this.onLongPress,
     this.index = 0,
     super.key,
   });
 
   final GoalTreeNode goal;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final int index;
 
   static const _doneGlow = Color(0xFF00E676);
@@ -39,6 +41,7 @@ class GoalCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),

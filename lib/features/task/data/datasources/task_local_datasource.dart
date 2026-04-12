@@ -61,8 +61,10 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   // ---- Basic CRUD ----------------------------------------------------------
 
   /// Watch all tasks ordered by creation date (newest first).
+  /// Excludes goals and tasks that belong to a goal tree.
   Stream<List<TasksTableData>> watchAllTasks() {
     return (select(tasksTable)
+          ..where((t) => t.isGoal.equals(false) & t.parentTaskId.isNull())
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))
@@ -70,8 +72,10 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   }
 
   /// Get all tasks as a one-shot future.
+  /// Excludes goals and tasks that belong to a goal tree.
   Future<List<TasksTableData>> getAllTasks() {
     return (select(tasksTable)
+          ..where((t) => t.isGoal.equals(false) & t.parentTaskId.isNull())
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))
@@ -136,8 +140,13 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
         .write(task);
   }
 
-  /// Delete a task by id. Also removes associated tag links.
+  /// Delete a task by id. Also removes associated tag links and all children.
   Future<void> deleteTask(String id) async {
+    // Recursively delete children first
+    final children = await getChildTasks(id);
+    for (final child in children) {
+      await deleteTask(child.id);
+    }
     await (delete(taskTagsTable)..where((tt) => tt.taskId.equals(id))).go();
     await (delete(tasksTable)..where((t) => t.id.equals(id))).go();
   }

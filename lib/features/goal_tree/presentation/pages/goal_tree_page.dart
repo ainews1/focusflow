@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:focusflow/app/di/injection.dart';
+import 'package:focusflow/features/goal_tree/domain/entities/goal_tree_node.dart';
 import 'package:focusflow/features/goal_tree/presentation/states/goal_tree_state.dart';
 import 'package:focusflow/features/goal_tree/presentation/view_models/goal_tree_view_model.dart';
 import 'package:focusflow/features/goal_tree/presentation/widgets/goal_card.dart';
@@ -110,6 +111,8 @@ class GoalTreePage extends ConsumerWidget {
                     goal: goal,
                     index: index,
                     onTap: () => context.push('/goals/${goal.task.id}'),
+                    onLongPress: () =>
+                        _confirmDeleteGoal(context, ref, goal),
                   ),
                 );
               },
@@ -135,6 +138,63 @@ class GoalTreePage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmDeleteGoal(
+      BuildContext context, WidgetRef ref, GoalTreeNode goal) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF1A1A2E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: Colors.red.withValues(alpha: 0.15)),
+          ),
+          title: Text(
+            'DELETE GOAL?',
+            style: TextStyle(
+              color: Colors.red.shade300,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+              fontSize: 16,
+            ),
+          ),
+          content: Text(
+            '"${goal.task.title}" and all its ${goal.totalTasks - 1} tasks will be permanently deleted.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 14,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white.withValues(alpha: 0.5),
+              ),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      final repo = getIt<TaskRepository>();
+      await repo.deleteTask(goal.task.id);
+      ref.read(goalListViewmodelProvider.notifier).loadGoals();
+    }
   }
 
   Future<void> _showCreateGoalDialog(

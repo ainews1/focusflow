@@ -222,12 +222,100 @@ class GoalDetailPage extends ConsumerWidget {
                   );
                 },
               ),
+              Divider(
+                height: 1,
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+              _SheetAction(
+                icon: Icons.delete_outline_rounded,
+                iconColor: Colors.red.shade300,
+                label: task.isGoal ? 'Delete Goal' : 'Remove Task',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _confirmDelete(context, ref, task);
+                },
+              ),
               const SizedBox(height: 12),
             ],
           ),
         );
       },
     );
+  }
+
+  Future<void> _confirmDelete(
+      BuildContext context, WidgetRef ref, TaskEntity task) async {
+    final hasChildren = await _countChildren(task.id) > 0;
+    final isGoal = task.isGoal;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: _surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(
+              color: Colors.red.withValues(alpha: 0.15),
+            ),
+          ),
+          title: Text(
+            isGoal ? 'DELETE GOAL?' : 'REMOVE TASK?',
+            style: TextStyle(
+              color: Colors.red.shade300,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.5,
+              fontSize: 16,
+            ),
+          ),
+          content: Text(
+            hasChildren
+                ? '"${task.title}" and all its sub-tasks will be permanently deleted.'
+                : '"${task.title}" will be permanently deleted.',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 14,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white.withValues(alpha: 0.5),
+              ),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red.shade700,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(isGoal ? 'Delete Goal' : 'Remove'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true) {
+      final repo = getIt<TaskRepository>();
+      await repo.deleteTask(task.id);
+
+      if (isGoal && context.mounted) {
+        context.pop();
+      } else {
+        ref.read(goalDetailViewmodelProvider(goalId).notifier).refresh();
+      }
+    }
+  }
+
+  Future<int> _countChildren(String parentId) async {
+    final repo = getIt<TaskRepository>();
+    final result = await repo.getChildTasks(parentId);
+    return result.fold((_) => 0, (children) => children.length);
   }
 
   Future<void> _showAddTaskDialog(
