@@ -165,8 +165,42 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
                             AppRoutes.taskDetail
                                 .replaceFirst(':id', task.id),
                           ),
-                          onDelete: () =>
-                              _onIntent(TaskListIntent.delete(task.id)),
+                          onDelete: () async {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Delete Task?'),
+                                content: Text(
+                                    '"${task.title}" will be permanently deleted.'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(ctx, false),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(ctx, true),
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor:
+                                          Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                    ),
+                                    child: const Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed == true) {
+                              await ref
+                                  .read(taskListViewmodelProvider
+                                      .notifier)
+                                  .handleIntent(
+                                      TaskListIntent.delete(task.id));
+                            }
+                            return confirmed == true;
+                          },
                           onStatusToggle: () {
                             // Cycle status inline via update
                             final nextStatus = switch (task.status) {

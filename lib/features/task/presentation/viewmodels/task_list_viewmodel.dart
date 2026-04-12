@@ -77,10 +77,16 @@ class TaskListViewmodel extends _$TaskListViewmodel {
   }
 
   Future<void> _deleteTaskById(String id) async {
-    final result = await _deleteTask(id);
-    result.fold(
+    final deleteResult = await _deleteTask(id);
+    final deleteError = deleteResult.fold((f) => f, (_) => null);
+    if (deleteError != null) {
+      state = TaskListState.error(message: deleteError.toString());
+      return;
+    }
+    final reloadResult = await _getAllTasks();
+    reloadResult.fold(
       (failure) => state = TaskListState.error(message: failure.toString()),
-      (_) => _loadTasks(),
+      (tasks) => state = TaskListState.loaded(tasks: tasks),
     );
   }
 }
