@@ -15,8 +15,7 @@ class PomodoroSessionsTable extends Table {
   IntColumn get duration => integer()(); // in seconds
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get completedAt => dateTime().nullable()();
-  BoolColumn get wasCompleted =>
-      boolean().withDefault(const Constant(false))();
+  BoolColumn get wasCompleted => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -110,7 +109,8 @@ class PomodoroDao extends DatabaseAccessor<AppDatabase>
 
       if (sessions.isEmpty) {
         // Allow today to be empty — check if yesterday had sessions
-        if (streak == 0 && currentDay == DateTime(now.year, now.month, now.day)) {
+        if (streak == 0 &&
+            currentDay == DateTime(now.year, now.month, now.day)) {
           currentDay = currentDay.subtract(const Duration(days: 1));
           continue;
         }
@@ -128,8 +128,8 @@ class PomodoroDao extends DatabaseAccessor<AppDatabase>
   /// optionally filtered by a date range.
   Future<int> getTotalFocusTime({DateTime? from, DateTime? to}) async {
     var query = select(pomodoroSessionsTable)
-      ..where((s) =>
-          s.wasCompleted.equals(true) & s.type.equals(0)); // work only
+      ..where(
+          (s) => s.wasCompleted.equals(true) & s.type.equals(0)); // work only
 
     if (from != null) {
       query = query..where((s) => s.startedAt.isBiggerOrEqualValue(from));

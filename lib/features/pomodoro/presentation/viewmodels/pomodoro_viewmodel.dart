@@ -7,27 +7,58 @@ import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart';
 import 'package:focusflow/features/pomodoro/domain/repositories/pomodoro_repository.dart';
 import 'package:focusflow/features/pomodoro/presentation/states/pomodoro_state.dart';
+import 'package:focusflow/shared/services/timer_sound.dart';
 
 part 'pomodoro_viewmodel.g.dart';
 
-@riverpod
+// Kept alive so the timer survives switching tabs.
+@Riverpod(keepAlive: true)
 class PomodoroViewModel extends _$PomodoroViewModel {
   Timer? _ticker;
   int _completedSessions = 0;
   final _uuid = const Uuid();
+  Future<void>? _ready;
 
   @override
   PomodoroState build() {
     ref.onDispose(_disposeTicker);
-    _init();
+    _ready = _init();
     return const PomodoroState.idle(
       config: TimerConfig(),
       stats: PomodoroStats(),
     );
   }
 
-  PomodoroRepository get _repository =>
-      ref.read(pomodoroRepositoryProvider);
+  PomodoroRepository get _repository => ref.read(pomodoroRepositoryProvider);
+
+  /// Start focusing on [taskId], whatever the timer is currently doing.
+  Future<void> startFor(String? taskId) async {
+    await _ready;
+    if (!ref.mounted) return;
+    switch (state) {
+      case PomodoroRunning():
+        selectTask(taskId);
+      case PomodoroPaused():
+        selectTask(taskId);
+        resume();
+      case PomodoroIdle():
+        selectTask(taskId);
+        start();
+      case PomodoroBreakTime(:final config):
+        _goIdle(config);
+        selectTask(taskId);
+        start();
+      case PomodoroCompleted():
+        _goIdle(const TimerConfig());
+        selectTask(taskId);
+        start();
+    }
+  }
+
+  void _goIdle(TimerConfig config) {
+    _disposeTicker();
+    state = PomodoroState.idle(config: config, stats: const PomodoroStats());
+  }
 
   Future<void> _init() async {
     final configResult = await _repository.getConfig();
@@ -36,7 +67,15 @@ class PomodoroViewModel extends _$PomodoroViewModel {
     final config = configResult.fold((_) => const TimerConfig(), (c) => c);
     final stats = statsResult.fold((_) => const PomodoroStats(), (s) => s);
 
-    state = PomodoroState.idle(config: config, stats: stats);
+    // A timer may have been started while these were loading.
+    if (!ref.mounted) return;
+    final current = state;
+    if (current is! PomodoroIdle) return;
+    state = PomodoroState.idle(
+      config: config,
+      stats: stats,
+      selectedTaskId: current.selectedTaskId,
+    );
   }
 
   void start() {
@@ -124,9 +163,17 @@ class PomodoroViewModel extends _$PomodoroViewModel {
   }
 
   void reset() {
-    _disposeTicker();
+    final config = switch (state) {
+      PomodoroIdle(:final config) ||
+      PomodoroRunning(:final config) ||
+      PomodoroPaused(:final config) ||
+      PomodoroBreakTime(:final config) =>
+        config,
+      PomodoroCompleted() => const TimerConfig(),
+    };
     _completedSessions = 0;
-    _init();
+    _goIdle(config);
+    _ready = _init();
   }
 
   void selectTask(String? taskId) {
@@ -197,6 +244,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
     TimerConfig config,
   ) async {
     if (type == TimerType.work) {
+      unawaited(ref.read(timerSoundProvider)());
       _completedSessions++;
       final completedSession = session.copyWith(
         completedAt: DateTime.now(),
@@ -213,11 +261,9 @@ class PomodoroViewModel extends _$PomodoroViewModel {
   void _transitionAfterWork(TimerConfig config) {
     final isLongBreak =
         _completedSessions % config.sessionsBeforeLongBreak == 0;
-    final breakType =
-        isLongBreak ? TimerType.longBreak : TimerType.shortBreak;
-    final breakDuration = isLongBreak
-        ? config.longBreakDuration
-        : config.shortBreakDuration;
+    final breakType = isLongBreak ? TimerType.longBreak : TimerType.shortBreak;
+    final breakDuration =
+        isLongBreak ? config.longBreakDuration : config.shortBreakDuration;
 
     state = PomodoroState.breakTime(
       type: breakType,
@@ -251,7 +297,8 @@ class PomodoroViewModel extends _$PomodoroViewModel {
       );
       _startTicker(duration);
     } else {
-      _init();
+      _goIdle(config);
+      _ready = _init();
     }
   }
 
@@ -262,5 +309,4 @@ class PomodoroViewModel extends _$PomodoroViewModel {
 }
 
 @riverpod
-PomodoroRepository pomodoroRepository(Ref ref) =>
-    getIt<PomodoroRepository>();
+PomodoroRepository pomodoroRepository(Ref ref) => getIt<PomodoroRepository>();

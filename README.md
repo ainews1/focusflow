@@ -33,7 +33,7 @@ Instead of switching between Todoist for tasks, a separate timer app, Google Cal
 - **Choose your AI** — Supports 6 providers: Claude, GPT-4, Gemini, Mistral, OpenRouter, or run locally with Ollama
 - **Private & local-first** — All data stored on-device with SQLite. No account needed, no data leaves your phone
 - **Production-grade architecture** — Clean Architecture, full test coverage, CI/CD pipeline
-- **17 languages** — Localized from day one with full i18n support
+- **12 languages** — English, German, Spanish, French, Italian, Latvian, Lithuanian, Dutch, Norwegian, Russian, Sanskrit and Chinese, switchable in the app
 
 ---
 
@@ -164,7 +164,7 @@ lib/
 │   ├── pomodoro/         # Pomodoro timer
 │   ├── calendar/         # Calendar & time-blocks
 │   └── agent_chat/       # AI agent with function calling
-├── l10n/                 # Generated localizations (17 languages)
+├── l10n/                 # Generated localizations (from assets/l10n)
 ├── shared/               # Cross-feature services & widgets
 └── main.dart
 ```

@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:focusflow/app/router/app_router.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/task/domain/entities/task_entity.dart';
 import 'package:focusflow/features/task/presentation/intents/task_intents.dart';
 import 'package:focusflow/features/task/presentation/states/task_state.dart';
 import 'package:focusflow/features/task/presentation/viewmodels/task_list_viewmodel.dart';
 import 'package:focusflow/features/task/presentation/widgets/task_card.dart';
+import 'package:focusflow/features/task/presentation/widgets/today_header.dart';
+import 'package:focusflow/shared/widgets/content_width.dart';
+import 'package:focusflow/shared/widgets/language_button.dart';
 
 class TaskListPage extends ConsumerStatefulWidget {
   const TaskListPage({super.key});
@@ -43,15 +47,15 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
             ? TextField(
                 controller: _searchController,
                 autofocus: true,
-                decoration: const InputDecoration(
-                  hintText: 'Search tasks...',
+                decoration: InputDecoration(
+                  hintText: context.l10n.search,
                   border: InputBorder.none,
                 ),
-                onChanged: (query) =>
-                    _onIntent(TaskListIntent.search(query)),
+                onChanged: (query) => _onIntent(TaskListIntent.search(query)),
               )
-            : const Text('Tasks'),
+            : null,
         actions: [
+          const LanguageButton(),
           IconButton(
             icon: Icon(_isSearching ? Icons.close : Icons.search),
             onPressed: () {
@@ -66,162 +70,151 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Filter chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: 'All',
-                  selected: _activeFilter == null,
-                  onSelected: () {
-                    setState(() => _activeFilter = null);
-                    _onIntent(const TaskListIntent.filter(null));
-                  },
-                ),
-                const SizedBox(width: 8),
-                _FilterChip(
-                  label: 'To Do',
-                  selected: _activeFilter == TaskStatus.todo,
-                  onSelected: () {
-                    setState(() => _activeFilter = TaskStatus.todo);
-                    _onIntent(
-                        const TaskListIntent.filter(TaskStatus.todo));
-                  },
-                ),
-                const SizedBox(width: 8),
-                _FilterChip(
-                  label: 'In Progress',
-                  selected: _activeFilter == TaskStatus.inProgress,
-                  onSelected: () {
-                    setState(() => _activeFilter = TaskStatus.inProgress);
-                    _onIntent(
-                        const TaskListIntent.filter(TaskStatus.inProgress));
-                  },
-                ),
-                const SizedBox(width: 8),
-                _FilterChip(
-                  label: 'Done',
-                  selected: _activeFilter == TaskStatus.done,
-                  onSelected: () {
-                    setState(() => _activeFilter = TaskStatus.done);
-                    _onIntent(
-                        const TaskListIntent.filter(TaskStatus.done));
-                  },
-                ),
-              ],
-            ),
-          ),
-          // Content
-          Expanded(
-            child: switch (state) {
-              TaskListInitial() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              TaskListLoading() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              TaskListError(:final message) => Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.error_outline,
-                          size: 48, color: colorScheme.error),
-                      const SizedBox(height: 16),
-                      Text(message,
-                          style: theme.textTheme.bodyLarge,
-                          textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton.tonal(
-                        onPressed: () =>
-                            _onIntent(const TaskListIntent.load()),
-                        child: const Text('Retry'),
-                      ),
-                    ],
-                  ),
-                ),
-              TaskListLoaded(:final tasks) when tasks.isEmpty =>
-                _EmptyState(
-                  onCreateTask: () =>
-                      context.push(AppRoutes.taskDetail.replaceFirst(':id', 'new')),
-                ),
-              TaskListLoaded(:final tasks) => RefreshIndicator(
-                  onRefresh: () async =>
-                      _onIntent(const TaskListIntent.refresh()),
-                  child: ListView.builder(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 8),
-                    itemCount: tasks.length,
-                    itemBuilder: (context, index) {
-                      final task = tasks[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: TaskCard(
-                          task: task,
-                          onTap: () => context.push(
-                            AppRoutes.taskDetail
-                                .replaceFirst(':id', task.id),
-                          ),
-                          onDelete: () async {
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (ctx) => AlertDialog(
-                                title: const Text('Delete Task?'),
-                                content: Text(
-                                    '"${task.title}" will be permanently deleted.'),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.pop(ctx, false),
-                                    child: const Text('Cancel'),
-                                  ),
-                                  FilledButton(
-                                    onPressed: () =>
-                                        Navigator.pop(ctx, true),
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor:
-                                          Theme.of(context)
-                                              .colorScheme
-                                              .error,
-                                    ),
-                                    child: const Text('Delete'),
-                                  ),
-                                ],
-                              ),
-                            );
-                            if (confirmed == true) {
-                              await ref
-                                  .read(taskListViewmodelProvider
-                                      .notifier)
-                                  .handleIntent(
-                                      TaskListIntent.delete(task.id));
-                            }
-                            return confirmed == true;
-                          },
-                          onStatusToggle: () {
-                            // Cycle status inline via update
-                            final nextStatus = switch (task.status) {
-                              TaskStatus.todo => TaskStatus.inProgress,
-                              TaskStatus.inProgress => TaskStatus.done,
-                              TaskStatus.done => TaskStatus.todo,
-                            };
-                            ref
-                                .read(taskListViewmodelProvider.notifier)
-                                .handleIntent(const TaskListIntent.load());
-                            // The actual status update is delegated to detail VM;
-                            // here we optimistically reload after toggling.
-                          },
-                        ),
-                      );
+      body: ContentWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!_isSearching && MediaQuery.sizeOf(context).height > 560)
+              const TodayHeader(),
+            // Filter chips
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Row(
+                children: [
+                  _FilterChip(
+                    label: context.l10n.all,
+                    selected: _activeFilter == null,
+                    onSelected: () {
+                      setState(() => _activeFilter = null);
+                      _onIntent(const TaskListIntent.filter(null));
                     },
                   ),
-                ),
-            },
-          ),
-        ],
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: context.l10n.statusTodo,
+                    selected: _activeFilter == TaskStatus.todo,
+                    onSelected: () {
+                      setState(() => _activeFilter = TaskStatus.todo);
+                      _onIntent(const TaskListIntent.filter(TaskStatus.todo));
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: context.l10n.statusInProgress,
+                    selected: _activeFilter == TaskStatus.inProgress,
+                    onSelected: () {
+                      setState(() => _activeFilter = TaskStatus.inProgress);
+                      _onIntent(
+                          const TaskListIntent.filter(TaskStatus.inProgress));
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: context.l10n.statusDone,
+                    selected: _activeFilter == TaskStatus.done,
+                    onSelected: () {
+                      setState(() => _activeFilter = TaskStatus.done);
+                      _onIntent(const TaskListIntent.filter(TaskStatus.done));
+                    },
+                  ),
+                ],
+              ),
+            ),
+            // Content
+            Expanded(
+              child: switch (state) {
+                TaskListInitial() => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                TaskListLoading() => const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                TaskListError(:final message) => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error_outline,
+                            size: 48, color: colorScheme.error),
+                        const SizedBox(height: 16),
+                        Text(message,
+                            style: theme.textTheme.bodyLarge,
+                            textAlign: TextAlign.center),
+                        const SizedBox(height: 16),
+                        FilledButton.tonal(
+                          onPressed: () =>
+                              _onIntent(const TaskListIntent.load()),
+                          child: Text(context.l10n.retry),
+                        ),
+                      ],
+                    ),
+                  ),
+                TaskListLoaded(:final tasks) when tasks.isEmpty => _EmptyState(
+                    onCreateTask: () => context
+                        .push(AppRoutes.taskDetail.replaceFirst(':id', 'new')),
+                  ),
+                TaskListLoaded(:final tasks) => RefreshIndicator(
+                    onRefresh: () async =>
+                        _onIntent(const TaskListIntent.refresh()),
+                    child: ListView.builder(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      itemCount: tasks.length,
+                      itemBuilder: (context, index) {
+                        final task = tasks[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: TaskCard(
+                            task: task,
+                            onTap: () => context.push(
+                              AppRoutes.taskDetail.replaceFirst(':id', task.id),
+                            ),
+                            onDelete: () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: Text(context.l10n.actDeleteATask),
+                                  content: Text(
+                                    context.l10n
+                                        .deleteForeverMessage(task.title),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(ctx, false),
+                                      child: Text(context.l10n.cancel),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor:
+                                            Theme.of(context).colorScheme.error,
+                                      ),
+                                      child: Text(context.l10n.delete),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true) {
+                                await ref
+                                    .read(taskListViewmodelProvider.notifier)
+                                    .handleIntent(
+                                        TaskListIntent.delete(task.id));
+                              }
+                              return confirmed == true;
+                            },
+                            onStatusToggle: () => ref
+                                .read(taskListViewmodelProvider.notifier)
+                                .toggleStatus(task),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              },
+            ),
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () =>
@@ -262,7 +255,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -274,12 +267,12 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No tasks yet',
+              context.l10n.emptyTasksTitle,
               style: theme.textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              'Create your first task to get started.',
+              context.l10n.emptyTasksBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -289,7 +282,7 @@ class _EmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreateTask,
               icon: const Icon(Icons.add),
-              label: const Text('Create Task'),
+              label: Text(context.l10n.createTask),
             ),
           ],
         ),

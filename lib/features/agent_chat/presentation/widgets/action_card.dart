@@ -1,101 +1,139 @@
 import 'package:flutter/material.dart';
 
+import 'package:focusflow/app/theme/app_theme.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 
-/// Compact card that visualises an executed agent function call.
-///
-/// Displays an icon and a human-readable description derived from the
-/// [AgentFunctionCall]. An optional [onTap] callback can be used to navigate
-/// to the affected entity (e.g. a task detail page).
+/// Shows one agent tool call: what it does, whether it worked, and a confirm
+/// button for deletions.
 class ActionCard extends StatelessWidget {
   const ActionCard({
     required this.functionCall,
+    this.result,
     this.onTap,
+    this.onConfirmDelete,
     super.key,
   });
 
   final AgentFunctionCall functionCall;
+
+  /// Null while the tool is still running.
+  final String? result;
   final VoidCallback? onTap;
+  final VoidCallback? onConfirmDelete;
+
+  bool get _failed => result?.startsWith('Error:') ?? false;
+  bool get _awaitingConfirm =>
+      functionCall.name == 'delete_task' &&
+      (result?.startsWith('Waiting') ?? false);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final scheme = theme.colorScheme;
+    final (icon, label) = _describe(context.l10n);
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: colorScheme.tertiaryContainer.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: colorScheme.outline.withOpacity(0.2),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _iconForFunction(functionCall.name),
-              size: 18,
-              color: colorScheme.tertiary,
-            ),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Text(
-                _descriptionForFunction(functionCall),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onTertiaryContainer,
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: scheme.primary),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: theme.textTheme.bodySmall),
+                    if (_failed)
+                      Text(
+                        result!,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.error,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                  ],
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
-            ),
-            if (onTap != null) ...[
-              const SizedBox(width: 4),
-              Icon(
-                Icons.chevron_right,
-                size: 16,
-                color: colorScheme.onTertiaryContainer.withOpacity(0.6),
-              ),
+              const SizedBox(width: 10),
+              if (_awaitingConfirm && onConfirmDelete != null)
+                FilledButton(
+                  onPressed: onConfirmDelete,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.error,
+                    foregroundColor: scheme.onError,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  child: Text(context.l10n.delete),
+                )
+              else if (result == null)
+                const SizedBox.square(
+                  dimension: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(
+                  _failed ? Icons.error_outline : Icons.check,
+                  size: 16,
+                  color: _failed ? scheme.error : AppColors.success,
+                ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  IconData _iconForFunction(String name) {
-    return switch (name) {
-      'create_task' => Icons.add_task,
-      'update_task' => Icons.edit_note,
-      'delete_task' => Icons.delete_outline,
-      'search_tasks' => Icons.search,
-      'get_tasks_for_date' => Icons.calendar_today,
-      'start_pomodoro' => Icons.timer,
-      'get_daily_summary' => Icons.summarize,
-      'suggest_schedule' => Icons.auto_awesome,
-      _ => Icons.smart_toy_outlined,
-    };
-  }
-
-  String _descriptionForFunction(AgentFunctionCall call) {
-    final args = call.arguments;
-    return switch (call.name) {
-      'create_task' => 'Created task: ${args['title'] ?? 'Untitled'}',
-      'update_task' => 'Updated task ${args['task_id'] ?? ''}',
-      'delete_task' => 'Deleted task ${args['task_id'] ?? ''}',
-      'search_tasks' => 'Searched tasks: "${args['query'] ?? ''}"',
-      'get_tasks_for_date' => 'Fetched schedule for ${args['date'] ?? 'today'}',
-      'start_pomodoro' => args['task_id'] != null
-          ? 'Started pomodoro for task ${args['task_id']}'
-          : 'Started a pomodoro session',
-      'get_daily_summary' => 'Retrieved daily summary',
-      'suggest_schedule' =>
-        'Suggested schedule for ${args['date'] ?? 'today'}',
-      _ => 'Executed ${call.name}',
+  (IconData, String) _describe(AppLocalizations l10n) {
+    final args = functionCall.arguments;
+    final title = '${args['title'] ?? l10n.untitled}';
+    final date = args['date'] as String?;
+    final blocks = (args['blocks'] as List?)?.length ?? 0;
+    return switch (functionCall.name) {
+      'list_tasks' => (Icons.search, l10n.actListTasks),
+      'create_task' => (Icons.add_task, l10n.actAddTask(title)),
+      'update_task' => (
+          Icons.edit_note,
+          args['title'] != null
+              ? l10n.actUpdateTask(title)
+              : l10n.actUpdateATask,
+        ),
+      'delete_task' => (
+          Icons.delete_outline,
+          // Name the task, so the user knows what they are approving.
+          switch (
+              RegExp('(Deleted|deleting) "(.*)"').firstMatch(result ?? '')) {
+            final match? when match.group(1) == 'Deleted' =>
+              l10n.actDeleted(match.group(2)!),
+            final match? => l10n.actDeleteConfirm(match.group(2)!),
+            null => l10n.actDeleteATask,
+          },
+        ),
+      'get_schedule' => (
+          Icons.calendar_today,
+          date == null ? l10n.actCheckedCalendar : l10n.actCheckedDate(date),
+        ),
+      'plan_day' => (
+          Icons.auto_awesome,
+          date == null
+              ? l10n.actPlanDay(blocks)
+              : l10n.actPlanDate(blocks, date),
+        ),
+      'create_goal' => (Icons.account_tree_outlined, l10n.actBreakDown(title)),
+      'start_pomodoro' => (Icons.timer_outlined, l10n.actStartTimer),
+      'get_progress' => (Icons.insights, l10n.actProgress),
+      'remember' => (
+          Icons.bookmark_add_outlined,
+          l10n.actRemember('${args['fact']}')
+        ),
+      'forget' => (Icons.bookmark_remove_outlined, l10n.actForget),
+      _ => (Icons.smart_toy_outlined, functionCall.name),
     };
   }
 }

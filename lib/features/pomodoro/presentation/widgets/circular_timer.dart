@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:focusflow/app/theme/app_theme.dart';
 import 'package:focusflow/core/extensions/date_extensions.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart';
 
 class CircularTimer extends StatelessWidget {
@@ -21,14 +23,14 @@ class CircularTimer extends StatelessWidget {
 
   Color _colorForType(ColorScheme scheme) => switch (type) {
         TimerType.work => scheme.primary,
-        TimerType.shortBreak => const Color(0xFF4CAF50),
-        TimerType.longBreak => const Color(0xFF2196F3),
+        TimerType.shortBreak => AppColors.success,
+        TimerType.longBreak => AppColors.priorityMedium,
       };
 
-  String _labelForType() => switch (type) {
-        TimerType.work => 'Focus',
-        TimerType.shortBreak => 'Short Break',
-        TimerType.longBreak => 'Long Break',
+  String _labelForType(AppLocalizations l10n) => switch (type) {
+        TimerType.work => l10n.navFocus,
+        TimerType.shortBreak => l10n.pomodoroShortBreak,
+        TimerType.longBreak => l10n.pomodoroLongBreak,
       };
 
   @override
@@ -54,15 +56,16 @@ class CircularTimer extends StatelessWidget {
             children: [
               Text(
                 remaining.formatted,
-                style: theme.textTheme.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w300,
+                style: theme.textTheme.displayLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: -2,
                   color: theme.colorScheme.onSurface,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                _labelForType(),
+                _labelForType(context.l10n),
                 style: theme.textTheme.titleSmall?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w600,
@@ -101,6 +104,20 @@ class _TimerPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
     canvas.drawCircle(center, radius, bgPaint);
+
+    // Soft glow under the progress arc.
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      2 * math.pi * progress,
+      false,
+      Paint()
+        ..color = color.withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
 
     // Progress arc.
     final progressPaint = Paint()

@@ -28,7 +28,7 @@ class TaskRepositoryImpl implements TaskRepository {
         return _taskDataToEntity(entry.key, tags: tags);
       }).toList();
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get all tasks: $e'),
       );
@@ -43,10 +43,14 @@ class TaskRepositoryImpl implements TaskRepository {
         return Left(Failure.notFound(entity: 'Task', id: id));
       }
       final tags = await taskDao.getTagsForTask(id);
-      return Right(
-        _taskDataToEntity(data, tags: tags.map(_tagDataToEntity).toList()),
+      final children = await _mapTaskRowsWithTags(
+        await taskDao.getChildTasks(id),
       );
-    } catch (e, st) {
+      return Right(
+        _taskDataToEntity(data, tags: tags.map(_tagDataToEntity).toList())
+            .copyWith(subtasks: children),
+      );
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get task by id: $e'),
       );
@@ -59,7 +63,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final rows = await taskDao.getTasksByDate(date);
       final entities = await _mapTaskRowsWithTags(rows);
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get tasks by date: $e'),
       );
@@ -72,7 +76,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final rows = await taskDao.getTasksByStatus(status.index);
       final entities = await _mapTaskRowsWithTags(rows);
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get tasks by status: $e'),
       );
@@ -85,7 +89,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final rows = await taskDao.searchTasks(query);
       final entities = await _mapTaskRowsWithTags(rows);
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to search tasks: $e'),
       );
@@ -107,9 +111,10 @@ class TaskRepositoryImpl implements TaskRepository {
         await _ensureTagExists(tag);
         await taskDao.addTagToTask(task.id, tag.id);
       }
+      await _saveSubtasks(task);
 
       return Right(task);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to create task: $e'),
       );
@@ -136,9 +141,10 @@ class TaskRepositoryImpl implements TaskRepository {
           await taskDao.addTagToTask(task.id, tag.id);
         }
       }
+      await _saveSubtasks(task);
 
       return Right(task);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to update task: $e'),
       );
@@ -150,7 +156,7 @@ class TaskRepositoryImpl implements TaskRepository {
     try {
       await taskDao.deleteTask(id);
       return const Right(null);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to delete task: $e'),
       );
@@ -167,7 +173,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final rows = await taskDao.getAllGoals();
       final entities = await _mapTaskRowsWithTags(rows);
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get all goals: $e'),
       );
@@ -180,7 +186,7 @@ class TaskRepositoryImpl implements TaskRepository {
       final rows = await taskDao.getChildTasks(parentId);
       final entities = await _mapTaskRowsWithTags(rows);
       return Right(entities);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get child tasks: $e'),
       );
@@ -223,6 +229,21 @@ class TaskRepositoryImpl implements TaskRepository {
       );
     }
     return entities;
+  }
+
+  // Adds or updates only. Removing a subtask is an explicit deleteTask, so a
+  // caller holding a task without its subtasks can never wipe them.
+  Future<void> _saveSubtasks(TaskEntity task) async {
+    for (final subtask in task.subtasks) {
+      final companion = _entityToCompanion(
+        subtask.copyWith(parentTaskId: task.id),
+      );
+      if (await taskDao.getTaskById(subtask.id) == null) {
+        await taskDao.insertTask(companion);
+      } else {
+        await taskDao.updateTask(companion);
+      }
+    }
   }
 
   Future<void> _ensureTagExists(TagEntity tag) async {

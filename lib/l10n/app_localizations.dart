@@ -15,10 +15,13 @@ import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
 import 'app_localizations_ko.dart';
 import 'app_localizations_lt.dart';
+import 'app_localizations_lv.dart';
+import 'app_localizations_nb.dart';
 import 'app_localizations_nl.dart';
 import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
 import 'app_localizations_ru.dart';
+import 'app_localizations_sa.dart';
 import 'app_localizations_tr.dart';
 import 'app_localizations_uk.dart';
 import 'app_localizations_zh.dart';
@@ -119,10 +122,13 @@ abstract class AppLocalizations {
     Locale('ja'),
     Locale('ko'),
     Locale('lt'),
+    Locale('lv'),
+    Locale('nb'),
     Locale('nl'),
     Locale('pl'),
     Locale('pt'),
     Locale('ru'),
+    Locale('sa'),
     Locale('tr'),
     Locale('uk'),
     Locale('zh')
@@ -511,6 +517,900 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Day'**
   String get day;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @systemLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get systemLanguage;
+
+  /// No description provided for @navFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get navFocus;
+
+  /// No description provided for @navGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get navGoals;
+
+  /// No description provided for @quickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add'**
+  String get quickAdd;
+
+  /// No description provided for @quickAddBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick add a task…'**
+  String get quickAddBar;
+
+  /// No description provided for @quickAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Call Jonas Friday 3pm, urgent'**
+  String get quickAddHint;
+
+  /// No description provided for @quickAddReadByAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Read by AI. Edit the text to try again.'**
+  String get quickAddReadByAi;
+
+  /// No description provided for @quickAddReadOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Read offline. Edit the text to try again.'**
+  String get quickAddReadOffline;
+
+  /// No description provided for @quickAddRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it'**
+  String get quickAddRead;
+
+  /// No description provided for @addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task'**
+  String get addTask;
+
+  /// No description provided for @taskSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the task.'**
+  String get taskSaveFailed;
+
+  /// No description provided for @taskAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added \"{title}\"'**
+  String taskAdded(String title);
+
+  /// No description provided for @taskSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Task saved'**
+  String get taskSaved;
+
+  /// No description provided for @newTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New Task'**
+  String get newTask;
+
+  /// No description provided for @titleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Title is required'**
+  String get titleRequired;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @dueOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Due: {date}'**
+  String dueOn(String date);
+
+  /// No description provided for @setDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set due date'**
+  String get setDueDate;
+
+  /// No description provided for @addTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tag'**
+  String get addTag;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get add;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @deleteForeverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" will be permanently deleted.'**
+  String deleteForeverMessage(String title);
+
+  /// No description provided for @deleteWithSubtasksMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" and all its sub-tasks will be permanently deleted.'**
+  String deleteWithSubtasksMessage(String title);
+
+  /// No description provided for @emptyTasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on your list'**
+  String get emptyTasksTitle;
+
+  /// No description provided for @emptyTasksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task, or find your goal steps under Goals. Steps show up here when they are due or scheduled today.'**
+  String get emptyTasksBody;
+
+  /// No description provided for @changeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeStatus;
+
+  /// No description provided for @greetingNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Still up?'**
+  String get greetingNight;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get greetingEvening;
+
+  /// No description provided for @focusing.
+  ///
+  /// In en, this message translates to:
+  /// **'Focusing'**
+  String get focusing;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @breakLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get breakLabel;
+
+  /// No description provided for @startFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus'**
+  String get startFocus;
+
+  /// No description provided for @doneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} done today'**
+  String doneToday(int count);
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesShort(int count);
+
+  /// No description provided for @niceWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work'**
+  String get niceWork;
+
+  /// No description provided for @planMyDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my day'**
+  String get planMyDay;
+
+  /// No description provided for @planMyDaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI fills your calendar'**
+  String get planMyDaySubtitle;
+
+  /// No description provided for @planMyDayPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan my day: schedule my open tasks into the calendar, most important first, with breaks.'**
+  String get planMyDayPrompt;
+
+  /// No description provided for @planWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan with AI'**
+  String get planWithAi;
+
+  /// No description provided for @planDatePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan {date}: schedule my open tasks into the calendar, most important first, with breaks.'**
+  String planDatePrompt(String date);
+
+  /// No description provided for @noTasksScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks scheduled'**
+  String get noTasksScheduled;
+
+  /// No description provided for @skipBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Break'**
+  String get skipBreak;
+
+  /// No description provided for @newSession.
+  ///
+  /// In en, this message translates to:
+  /// **'New Session'**
+  String get newSession;
+
+  /// No description provided for @selectTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a task'**
+  String get selectTask;
+
+  /// No description provided for @suggestBreakDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Break down a goal'**
+  String get suggestBreakDown;
+
+  /// No description provided for @suggestBreakDownPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Help me break a goal into steps. Ask me what the goal is.'**
+  String get suggestBreakDownPrompt;
+
+  /// No description provided for @suggestNow.
+  ///
+  /// In en, this message translates to:
+  /// **'What should I do now?'**
+  String get suggestNow;
+
+  /// No description provided for @suggestNowPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at my tasks and calendar and tell me the one thing to do now.'**
+  String get suggestNowPrompt;
+
+  /// No description provided for @suggestProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'How am I doing?'**
+  String get suggestProgress;
+
+  /// No description provided for @suggestProgressPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize my progress and what is overdue.'**
+  String get suggestProgressPrompt;
+
+  /// No description provided for @clearChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this chat?'**
+  String get clearChatTitle;
+
+  /// No description provided for @clearChatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tasks and saved memories are kept.'**
+  String get clearChatBody;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @aiSettingsAndMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'AI settings and memory'**
+  String get aiSettingsAndMemory;
+
+  /// No description provided for @needApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key, or pick Ollama, to use the agent.'**
+  String get needApiKey;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @chatWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are we doing?'**
+  String get chatWelcomeTitle;
+
+  /// No description provided for @chatWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I can plan your day, break down goals, manage tasks and start the timer.'**
+  String get chatWelcomeBody;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask FocusFlow…'**
+  String get chatHint;
+
+  /// No description provided for @stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stop;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @aiSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'AI settings'**
+  String get aiSettings;
+
+  /// No description provided for @provider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get provider;
+
+  /// No description provided for @model.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get model;
+
+  /// No description provided for @loadModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Load my models'**
+  String get loadModels;
+
+  /// No description provided for @customModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom model'**
+  String get customModel;
+
+  /// No description provided for @modelId.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ID'**
+  String get modelId;
+
+  /// No description provided for @typeModelId.
+  ///
+  /// In en, this message translates to:
+  /// **'Type an ID'**
+  String get typeModelId;
+
+  /// No description provided for @noModels.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider returned no models.'**
+  String get noModels;
+
+  /// No description provided for @loadModelsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load models: {error}'**
+  String loadModelsFailed(String error);
+
+  /// No description provided for @getKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a key'**
+  String get getKey;
+
+  /// No description provided for @removeKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove key'**
+  String get removeKey;
+
+  /// No description provided for @apiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get apiKey;
+
+  /// No description provided for @replaceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace saved key'**
+  String get replaceKey;
+
+  /// No description provided for @providerApiKey.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} API key'**
+  String providerApiKey(String provider);
+
+  /// No description provided for @runsLocally.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this computer, no key needed'**
+  String get runsLocally;
+
+  /// No description provided for @keySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Key saved'**
+  String get keySaved;
+
+  /// No description provided for @noKeyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No key yet'**
+  String get noKeyYet;
+
+  /// No description provided for @memory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memory;
+
+  /// No description provided for @memoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing remembered yet'**
+  String get memoryEmpty;
+
+  /// No description provided for @memoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell the agent how you work, e.g. \"I focus best before noon\".'**
+  String get memoryHint;
+
+  /// No description provided for @forget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget'**
+  String get forget;
+
+  /// No description provided for @voiceInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input'**
+  String get voiceInput;
+
+  /// No description provided for @voiceEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled with your Groq key'**
+  String get voiceEnabled;
+
+  /// No description provided for @voiceNeedsKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a free Groq key to dictate'**
+  String get voiceNeedsKey;
+
+  /// No description provided for @privacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are kept in your system keychain. Your messages, tasks the agent looks up and remembered facts are sent to the selected provider.'**
+  String get privacyNote;
+
+  /// No description provided for @stopRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop recording'**
+  String get stopRecording;
+
+  /// No description provided for @voiceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice error: {error}'**
+  String voiceError(String error);
+
+  /// No description provided for @micPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission required'**
+  String get micPermission;
+
+  /// No description provided for @recordingNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording file not found'**
+  String get recordingNotFound;
+
+  /// No description provided for @recordingTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording too short. Speak longer.'**
+  String get recordingTooShort;
+
+  /// No description provided for @transcriptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription error: {error}'**
+  String transcriptionError(String error);
+
+  /// No description provided for @actListTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked through your tasks'**
+  String get actListTasks;
+
+  /// No description provided for @actAddTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add task: {title}'**
+  String actAddTask(String title);
+
+  /// No description provided for @actUpdateTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Update task: {title}'**
+  String actUpdateTask(String title);
+
+  /// No description provided for @actUpdateATask.
+  ///
+  /// In en, this message translates to:
+  /// **'Update a task'**
+  String get actUpdateATask;
+
+  /// No description provided for @actDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted \"{title}\"'**
+  String actDeleted(String title);
+
+  /// No description provided for @actDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{title}\"?'**
+  String actDeleteConfirm(String title);
+
+  /// No description provided for @actDeleteATask.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete a task?'**
+  String get actDeleteATask;
+
+  /// No description provided for @actCheckedDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String actCheckedDate(String date);
+
+  /// No description provided for @actCheckedCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked the calendar'**
+  String get actCheckedCalendar;
+
+  /// No description provided for @actPlanDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan {date} · blocks: {count}'**
+  String actPlanDate(int count, String date);
+
+  /// No description provided for @actPlanDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the day · blocks: {count}'**
+  String actPlanDay(int count);
+
+  /// No description provided for @actBreakDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Break down: {title}'**
+  String actBreakDown(String title);
+
+  /// No description provided for @actStartTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Start focus timer'**
+  String get actStartTimer;
+
+  /// No description provided for @actProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked your progress'**
+  String get actProgress;
+
+  /// No description provided for @actRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember: {fact}'**
+  String actRemember(String fact);
+
+  /// No description provided for @actForget.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget a memory'**
+  String get actForget;
+
+  /// No description provided for @untitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get untitled;
+
+  /// No description provided for @taskDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That task could not be deleted. It may already be gone.'**
+  String get taskDeleteFailed;
+
+  /// No description provided for @goal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get goal;
+
+  /// No description provided for @markDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Done'**
+  String get markDone;
+
+  /// No description provided for @reopenTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen Task'**
+  String get reopenTask;
+
+  /// No description provided for @editInTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit in Tasks'**
+  String get editInTasks;
+
+  /// No description provided for @deleteGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Goal'**
+  String get deleteGoal;
+
+  /// No description provided for @removeTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove Task'**
+  String get removeTask;
+
+  /// No description provided for @deleteGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete goal?'**
+  String get deleteGoalTitle;
+
+  /// No description provided for @removeTaskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove task?'**
+  String get removeTaskTitle;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @taskName.
+  ///
+  /// In en, this message translates to:
+  /// **'Task name'**
+  String get taskName;
+
+  /// No description provided for @completedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{completed} of {total} completed'**
+  String completedOf(int completed, int total);
+
+  /// No description provided for @task.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get task;
+
+  /// No description provided for @breakDownWithAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Break down with AI'**
+  String get breakDownWithAi;
+
+  /// No description provided for @goalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to achieve?'**
+  String get goalQuestion;
+
+  /// No description provided for @goalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Release my EP by March'**
+  String get goalHint;
+
+  /// No description provided for @breakDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Break down'**
+  String get breakDown;
+
+  /// No description provided for @breakDownPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a goal and break it into concrete steps with priorities and Pomodoro estimates: {goal}'**
+  String breakDownPrompt(String goal);
+
+  /// No description provided for @newGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'New goal'**
+  String get newGoal;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @createGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Goal'**
+  String get createGoal;
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart your path'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a goal, break it into tasks.\nWatch your constellation light up.'**
+  String get goalsEmptyBody;
+
+  /// No description provided for @treeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to expand/collapse  •  Long press for actions  •  Drag to move'**
+  String get treeHint;
+
+  /// No description provided for @errTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Check your connection and try again.'**
+  String get errTimeout;
+
+  /// No description provided for @errUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your internet connection (or that Ollama is running).'**
+  String get errUnreachable;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error: {error}'**
+  String errNetwork(String error);
+
+  /// No description provided for @errKeyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The API key was rejected ({status}): {detail}'**
+  String errKeyRejected(String detail, int status);
+
+  /// No description provided for @errModelNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Model or endpoint not found: {detail}\nPick another model in AI settings.'**
+  String errModelNotFound(String detail);
+
+  /// No description provided for @errRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate limit or quota reached: {detail}'**
+  String errRateLimit(String detail);
+
+  /// No description provided for @errNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'No {provider} API key yet. Add one in AI settings.'**
+  String errNoKey(String provider);
+
+  /// No description provided for @errVoiceNoKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your free Groq API key in AI settings to use voice input. Get one at console.groq.com/keys'**
+  String get errVoiceNoKey;
+
+  /// No description provided for @errNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech detected. Try again.'**
+  String get errNoSpeech;
+
+  /// No description provided for @errVoiceKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Groq API key. Check AI settings.'**
+  String get errVoiceKey;
+
+  /// No description provided for @errTranscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription failed. Check your connection.'**
+  String get errTranscription;
 }
 
 class _AppLocalizationsDelegate
@@ -534,10 +1434,13 @@ class _AppLocalizationsDelegate
         'ja',
         'ko',
         'lt',
+        'lv',
+        'nb',
         'nl',
         'pl',
         'pt',
         'ru',
+        'sa',
         'tr',
         'uk',
         'zh'
@@ -570,6 +1473,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsKo();
     case 'lt':
       return AppLocalizationsLt();
+    case 'lv':
+      return AppLocalizationsLv();
+    case 'nb':
+      return AppLocalizationsNb();
     case 'nl':
       return AppLocalizationsNl();
     case 'pl':
@@ -578,6 +1485,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsPt();
     case 'ru':
       return AppLocalizationsRu();
+    case 'sa':
+      return AppLocalizationsSa();
     case 'tr':
       return AppLocalizationsTr();
     case 'uk':

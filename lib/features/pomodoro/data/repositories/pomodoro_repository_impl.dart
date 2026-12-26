@@ -38,7 +38,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
         await pomodoroDao.updateSession(companion);
       }
       return Right(session);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to save pomodoro session: $e'),
       );
@@ -51,7 +51,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
       final rows = await pomodoroDao.getSessionsByDate(date);
       final sessions = rows.map(_dataToEntity).toList();
       return Right(sessions);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(
           message: 'Failed to get sessions by date: $e',
@@ -66,7 +66,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
       final rows = await pomodoroDao.getSessionsByTask(taskId);
       final sessions = rows.map(_dataToEntity).toList();
       return Right(sessions);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(
           message: 'Failed to get sessions by task: $e',
@@ -87,9 +87,8 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
         limit: 100000,
         offset: 0,
       );
-      final completedWork = allSessions
-          .where((s) => s.wasCompleted && s.type == 0)
-          .toList();
+      final completedWork =
+          allSessions.where((s) => s.wasCompleted && s.type == 0).toList();
 
       final totalSessions = completedWork.length;
 
@@ -111,8 +110,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
       final todayEnd = todayStart.add(const Duration(days: 1));
       final todaySessions = completedWork
           .where((s) =>
-              s.startedAt.isAfter(todayStart) &&
-              s.startedAt.isBefore(todayEnd))
+              s.startedAt.isAfter(todayStart) && s.startedAt.isBefore(todayEnd))
           .length;
 
       return Right(
@@ -124,7 +122,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
           todaySessions: todaySessions,
         ),
       );
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get pomodoro stats: $e'),
       );
@@ -184,7 +182,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
           autoStartWork: json['autoStartWork'] as bool? ?? false,
         ),
       );
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get timer config: $e'),
       );
@@ -220,7 +218,7 @@ class PomodoroRepositoryImpl implements PomodoroRepository {
       }
 
       return const Right(null);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to save timer config: $e'),
       );

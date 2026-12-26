@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:focusflow/core/constants/app_constants.dart';
 import 'package:focusflow/core/extensions/date_extensions.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart';
 import 'package:focusflow/features/pomodoro/presentation/states/pomodoro_state.dart';
 import 'package:focusflow/features/pomodoro/presentation/viewmodels/pomodoro_viewmodel.dart';
@@ -20,7 +21,7 @@ class PomodoroPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pomodoro'),
+        title: Text(context.l10n.navFocus),
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
@@ -29,37 +30,43 @@ class PomodoroPage extends ConsumerWidget {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            children: [
-              const Spacer(flex: 2),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 16),
 
-              // Circular timer.
-              _buildTimer(state, theme),
+                  // Circular timer.
+                  _buildTimer(state, theme),
 
-              const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-              // Session progress dots.
-              _buildSessionProgress(state),
+                  // Session progress dots.
+                  _buildSessionProgress(state),
 
-              const SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-              // Control buttons.
-              _buildControls(state, viewModel, theme),
+                  // Control buttons.
+                  _buildControls(state, viewModel, context.l10n),
 
-              const SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-              // Selected task.
-              _buildTaskSelector(state, viewModel, theme),
+                  // Selected task.
+                  _buildTaskSelector(state, theme, context.l10n),
 
-              const Spacer(),
+                  const SizedBox(height: 32),
 
-              // Today's stats.
-              _buildStats(state, theme),
+                  // Today's stats.
+                  _buildStats(state, theme, context.l10n),
 
-              const SizedBox(height: 24),
-            ],
+                  const SizedBox(height: 24),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -109,7 +116,7 @@ class PomodoroPage extends ConsumerWidget {
   Widget _buildControls(
     PomodoroState state,
     PomodoroViewModel viewModel,
-    ThemeData theme,
+    AppLocalizations l10n,
   ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -118,7 +125,7 @@ class PomodoroPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: viewModel.start,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Start'),
+              label: Text(l10n.pomodoroStart),
               style: FilledButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -135,7 +142,7 @@ class PomodoroPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: viewModel.pause,
               icon: const Icon(Icons.pause),
-              label: const Text('Pause'),
+              label: Text(l10n.pomodoroPause),
               style: FilledButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -158,7 +165,7 @@ class PomodoroPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: viewModel.resume,
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Resume'),
+              label: Text(l10n.pomodoroResume),
               style: FilledButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -169,7 +176,7 @@ class PomodoroPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: viewModel.skip,
               icon: const Icon(Icons.skip_next),
-              label: const Text('Skip Break'),
+              label: Text(l10n.skipBreak),
               style: FilledButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -180,7 +187,7 @@ class PomodoroPage extends ConsumerWidget {
             FilledButton.icon(
               onPressed: viewModel.reset,
               icon: const Icon(Icons.refresh),
-              label: const Text('New Session'),
+              label: Text(l10n.newSession),
               style: FilledButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -193,8 +200,8 @@ class PomodoroPage extends ConsumerWidget {
 
   Widget _buildTaskSelector(
     PomodoroState state,
-    PomodoroViewModel viewModel,
     ThemeData theme,
+    AppLocalizations l10n,
   ) {
     final taskId = switch (state) {
       PomodoroIdle(:final selectedTaskId) => selectedTaskId,
@@ -224,7 +231,7 @@ class PomodoroPage extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              taskId ?? 'Select a task',
+              taskId ?? l10n.selectTask,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: taskId != null
                     ? theme.colorScheme.onSurface
@@ -237,7 +244,11 @@ class PomodoroPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildStats(PomodoroState state, ThemeData theme) {
+  Widget _buildStats(
+    PomodoroState state,
+    ThemeData theme,
+    AppLocalizations l10n,
+  ) {
     final stats = switch (state) {
       PomodoroIdle(:final stats) => stats,
       PomodoroCompleted(:final stats) => stats,
@@ -256,19 +267,19 @@ class PomodoroPage extends ConsumerWidget {
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
           _StatItem(
-            label: 'Sessions',
+            label: l10n.pomodoroSessions,
             value: '${stats.todaySessions}',
             icon: Icons.check_circle_outline,
             theme: theme,
           ),
           _StatItem(
-            label: 'Focus Time',
+            label: l10n.pomodoroFocusTime,
             value: stats.totalFocusTime.shortFormatted,
             icon: Icons.timer_outlined,
             theme: theme,
           ),
           _StatItem(
-            label: 'Streak',
+            label: l10n.pomodoroStreak,
             value: '${stats.currentStreak}',
             icon: Icons.local_fire_department_outlined,
             theme: theme,
@@ -370,6 +381,7 @@ class _ConfigSheetState extends State<_ConfigSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Padding(
       padding: EdgeInsets.only(
@@ -382,56 +394,52 @@ class _ConfigSheetState extends State<_ConfigSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Timer Settings', style: theme.textTheme.titleLarge),
+          Text(l10n.pomodoroSettings, style: theme.textTheme.titleLarge),
           const SizedBox(height: 24),
-
           _SliderRow(
-            label: 'Work Duration',
+            label: l10n.workDuration,
             value: _workMinutes,
             min: 5,
             max: 60,
-            unit: 'min',
+            format: l10n.minutesShort,
             onChanged: (v) => setState(() => _workMinutes = v),
           ),
           _SliderRow(
-            label: 'Short Break',
+            label: l10n.shortBreakDuration,
             value: _shortBreakMinutes,
             min: 1,
             max: 15,
-            unit: 'min',
+            format: l10n.minutesShort,
             onChanged: (v) => setState(() => _shortBreakMinutes = v),
           ),
           _SliderRow(
-            label: 'Long Break',
+            label: l10n.longBreakDuration,
             value: _longBreakMinutes,
             min: 5,
             max: 30,
-            unit: 'min',
+            format: l10n.minutesShort,
             onChanged: (v) => setState(() => _longBreakMinutes = v),
           ),
           _SliderRow(
-            label: 'Sessions before long break',
+            label: l10n.sessionsBeforeLongBreak,
             value: _sessionsBeforeLongBreak,
             min: 2,
             max: 8,
-            unit: '',
-            onChanged: (v) =>
-                setState(() => _sessionsBeforeLongBreak = v),
+            format: (v) => '$v',
+            onChanged: (v) => setState(() => _sessionsBeforeLongBreak = v),
           ),
-
           SwitchListTile(
-            title: const Text('Auto-start breaks'),
+            title: Text(l10n.autoStartBreaks),
             value: _autoStartBreaks,
             onChanged: (v) => setState(() => _autoStartBreaks = v),
             contentPadding: EdgeInsets.zero,
           ),
           SwitchListTile(
-            title: const Text('Auto-start work'),
+            title: Text(l10n.autoStartWork),
             value: _autoStartWork,
             onChanged: (v) => setState(() => _autoStartWork = v),
             contentPadding: EdgeInsets.zero,
           ),
-
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
@@ -449,7 +457,7 @@ class _ConfigSheetState extends State<_ConfigSheet> {
                 );
                 Navigator.of(context).pop();
               },
-              child: const Text('Save'),
+              child: Text(l10n.save),
             ),
           ),
         ],
@@ -464,7 +472,7 @@ class _SliderRow extends StatelessWidget {
     required this.value,
     required this.min,
     required this.max,
-    required this.unit,
+    required this.format,
     required this.onChanged,
   });
 
@@ -472,7 +480,7 @@ class _SliderRow extends StatelessWidget {
   final int value;
   final int min;
   final int max;
-  final String unit;
+  final String Function(int) format;
   final ValueChanged<int> onChanged;
 
   @override
@@ -487,9 +495,9 @@ class _SliderRow extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: theme.textTheme.bodyMedium),
+              Flexible(child: Text(label, style: theme.textTheme.bodyMedium)),
               Text(
-                '$value $unit'.trim(),
+                format(value),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

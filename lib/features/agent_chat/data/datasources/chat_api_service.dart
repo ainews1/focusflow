@@ -4,19 +4,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/providers/llm_provider.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/providers/llm_provider_factory.dart';
 
-/// Service that routes chat messages to the selected LLM provider.
+/// Routes requests to the selected LLM provider.
 ///
-/// Provider selection and model choice are persisted in [SharedPreferences].
+/// Provider and model choice live in [SharedPreferences] (one model per
+/// provider); API keys live in secure storage.
 class ChatApiService {
   ChatApiService({
     Dio? dio,
     FlutterSecureStorage? secureStorage,
     SharedPreferences? prefs,
-    this.maxTokens = 1024,
   })  : _dio = dio ?? Dio(),
         _secureStorage = secureStorage ?? const FlutterSecureStorage(),
         _prefs = prefs;
@@ -24,79 +24,90 @@ class ChatApiService {
   final Dio _dio;
   final FlutterSecureStorage _secureStorage;
   final SharedPreferences? _prefs;
-  final int maxTokens;
 
   static const _providerKey = 'llm_provider';
-  static const _modelKey = 'llm_model';
 
-  late final _factory = LlmProviderFactory(
-    dio: _dio,
-    secureStorage: _secureStorage,
-  );
+  String _modelKey(LlmProviderType type) => 'llm_model_${type.name}';
 
-  /// Get the currently selected provider type.
   LlmProviderType get selectedProviderType {
     final stored = _prefs?.getString(_providerKey);
-    if (stored != null) {
-      return LlmProviderType.values.firstWhere(
-        (t) => t.name == stored,
-        orElse: () => LlmProviderType.anthropic,
-      );
-    }
-    return LlmProviderType.anthropic;
+    return LlmProviderType.values.firstWhere(
+      (t) => t.name == stored,
+      orElse: () => LlmProviderType.anthropic,
+    );
   }
 
-  /// Get the currently selected model for the active provider.
-  String get selectedModel {
-    final stored = _prefs?.getString(_modelKey);
-    if (stored != null) return stored;
-    return llmProviderConfigs[selectedProviderType]!.defaultModel;
-  }
+  // The old single `llm_model` key is ignored on purpose: the IDs it could
+  // hold are retired.
+  String get selectedModel =>
+      _prefs?.getString(_modelKey(selectedProviderType)) ??
+      currentProviderConfig.defaultModel;
 
-  /// Get the config for the currently selected provider.
   LlmProviderConfig get currentProviderConfig =>
       llmProviderConfigs[selectedProviderType]!;
 
-  /// Persist the selected provider.
   Future<void> setProvider(LlmProviderType type) async {
     await _prefs?.setString(_providerKey, type.name);
-    // Reset model to default when switching providers.
-    final defaultModel = llmProviderConfigs[type]!.defaultModel;
-    await _prefs?.setString(_modelKey, defaultModel);
   }
 
-  /// Persist the selected model.
   Future<void> setModel(String model) async {
-    await _prefs?.setString(_modelKey, model);
+    await _prefs?.setString(_modelKey(selectedProviderType), model);
   }
 
-  /// Save an API key for a specific provider.
   Future<void> saveApiKey(LlmProviderType type, String key) async {
-    final storageKey = llmProviderConfigs[type]!.apiKeyStorageKey;
-    await _secureStorage.write(key: storageKey, value: key);
+    await _secureStorage.write(
+      key: llmProviderConfigs[type]!.apiKeyStorageKey,
+      value: key,
+    );
   }
 
-  /// Read the API key for a specific provider.
-  Future<String?> getApiKey(LlmProviderType type) async {
-    final storageKey = llmProviderConfigs[type]!.apiKeyStorageKey;
-    return _secureStorage.read(key: storageKey);
-  }
+  Future<String?> getApiKey(LlmProviderType type) =>
+      _secureStorage.read(key: llmProviderConfigs[type]!.apiKeyStorageKey);
 
-  /// Check if the current provider has an API key configured.
   Future<bool> hasApiKey([LlmProviderType? type]) async {
     final providerType = type ?? selectedProviderType;
-    final config = llmProviderConfigs[providerType]!;
-    if (!config.requiresApiKey) return true;
-    final key = await _secureStorage.read(key: config.apiKeyStorageKey);
+    if (!llmProviderConfigs[providerType]!.requiresApiKey) return true;
+    final key = await getApiKey(providerType);
     return key != null && key.isNotEmpty;
   }
 
-  /// Send a message via the currently selected provider.
-  Stream<String> sendMessage(
-    List<ChatMessage> history,
-    List<Map<String, dynamic>> tools,
-  ) {
-    final provider = _factory.create(selectedProviderType);
-    return provider.sendMessage(history, tools, selectedModel, maxTokens);
+  Future<LlmProvider> _provider(LlmProviderType type) async {
+    final config = llmProviderConfigs[type]!;
+    final key = await getApiKey(type) ?? '';
+    if (config.requiresApiKey && key.isEmpty) {
+      throw LlmException(
+        currentL10n.errNoKey(config.displayName),
+      );
+    }
+    return createLlmProvider(type, dio: _dio, apiKey: key);
   }
+
+  /// Streams one model reply from the selected provider.
+  Stream<LlmEvent> stream({
+    required String system,
+    required List<LlmTurn> history,
+    List<LlmTool> tools = const [],
+    int? maxTokens,
+  }) async* {
+    final type = selectedProviderType;
+    final provider = await _provider(type);
+    // Small local and free-tier models reject very large output limits.
+    final limit = switch (type) {
+      LlmProviderType.groq || LlmProviderType.ollama => 4096,
+      _ => 16000,
+    };
+    yield* provider.stream(
+      LlmRequest(
+        model: selectedModel,
+        system: system,
+        history: history,
+        tools: tools,
+        maxTokens: maxTokens ?? limit,
+      ),
+    );
+  }
+
+  /// Live model list from the selected provider.
+  Future<List<String>> listModels() async =>
+      (await _provider(selectedProviderType)).listModels();
 }

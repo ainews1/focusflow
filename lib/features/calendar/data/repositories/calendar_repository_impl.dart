@@ -32,7 +32,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
     try {
       final start = DateTime(date.year, date.month, date.day);
       final end = start.add(const Duration(days: 1));
-      final tasks = await taskDao.getAllTasks();
+      final tasks = await taskDao.getScheduledTasks();
       final blocks = tasks
           .where((t) =>
               t.scheduledStart != null &&
@@ -42,7 +42,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
           .map(_taskDataToTimeBlock)
           .toList();
       return Right(blocks);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to get time blocks for date: $e'),
       );
@@ -55,7 +55,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
     DateTime end,
   ) async {
     try {
-      final tasks = await taskDao.getAllTasks();
+      final tasks = await taskDao.getScheduledTasks();
       final blocks = tasks
           .where((t) =>
               t.scheduledStart != null &&
@@ -65,7 +65,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
           .map(_taskDataToTimeBlock)
           .toList();
       return Right(blocks);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(
           message: 'Failed to get time blocks for range: $e',
@@ -112,7 +112,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
         ),
       );
       return Right(block.copyWith(id: id, taskId: id));
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to create time block: $e'),
       );
@@ -138,7 +138,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
         ),
       );
       return Right(block);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to update time block: $e'),
       );
@@ -151,7 +151,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
       // The time block id corresponds to the task id.
       await taskDao.deleteTask(id);
       return const Right(null);
-    } catch (e, st) {
+    } catch (e) {
       return Left(
         Failure.database(message: 'Failed to delete time block: $e'),
       );
@@ -162,6 +162,14 @@ class CalendarRepositoryImpl implements CalendarRepository {
   // Mappers
   // ---------------------------------------------------------------------------
 
+  // Matches AppColors priority colours: low, medium, high, critical.
+  static const _priorityColors = [
+    0xFF7C84A0,
+    0xFF5AA9FF,
+    0xFFFFB454,
+    0xFFFF6B6B,
+  ];
+
   static TimeBlock _taskDataToTimeBlock(TasksTableData data) {
     return TimeBlock(
       id: data.id,
@@ -169,6 +177,7 @@ class CalendarRepositoryImpl implements CalendarRepository {
       title: data.title,
       startTime: data.scheduledStart!,
       endTime: data.scheduledEnd!,
+      color: _priorityColors[data.priority.clamp(0, 3)],
     );
   }
 }

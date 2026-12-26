@@ -10,7 +10,8 @@ import 'package:focusflow/features/task/presentation/states/task_state.dart';
 
 part 'task_detail_viewmodel.g.dart';
 
-@Riverpod(dependencies: [getTaskByIdUseCase, updateTaskUseCase, createTaskUseCase])
+@Riverpod(
+    dependencies: [getTaskByIdUseCase, updateTaskUseCase, createTaskUseCase])
 class TaskDetailViewmodel extends _$TaskDetailViewmodel {
   late final GetTaskByIdUseCase _getTaskById;
   late final UpdateTaskUseCase _updateTask;

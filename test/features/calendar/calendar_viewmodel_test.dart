@@ -61,8 +61,7 @@ void main() {
   }) {
     if (initialLoadFails) {
       when(() => mockRepo.getTimeBlocksForRange(any(), any())).thenAnswer(
-        (_) async =>
-            const Left(Failure.server(message: 'failed to load')),
+        (_) async => const Left(Failure.server(message: 'failed to load')),
       );
     } else {
       when(() => mockRepo.getTimeBlocksForRange(any(), any()))
@@ -129,8 +128,7 @@ void main() {
         expect(state.timeBlocks, equals(newBlocks));
       });
 
-      test('falls back to _loadTimeBlocks when state is not loaded',
-          () async {
+      test('falls back to _loadTimeBlocks when state is not loaded', () async {
         final c = createContainer(initialLoadFails: true);
         final notifier = c.read(calendarViewModelProvider.notifier);
         await Future<void>.delayed(Duration.zero);
@@ -216,8 +214,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         when(() => mockRepo.updateTimeBlock(any())).thenAnswer(
-          (_) async =>
-              const Left(Failure.server(message: 'update failed')),
+          (_) async => const Left(Failure.server(message: 'update failed')),
         );
 
         await notifier.moveTimeBlock(
@@ -275,8 +272,7 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         when(() => mockRepo.getTimeBlocksForRange(any(), any())).thenAnswer(
-          (_) async =>
-              const Left(Failure.network(message: 'offline')),
+          (_) async => const Left(Failure.network(message: 'offline')),
         );
 
         await notifier.loadMonth(DateTime(2026, 5));

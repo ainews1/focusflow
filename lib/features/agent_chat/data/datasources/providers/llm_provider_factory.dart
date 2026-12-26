@@ -1,57 +1,43 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'llm_provider.dart';
 import 'anthropic_provider.dart';
-import 'openai_provider.dart';
+import 'chat_completions_provider.dart';
 import 'google_provider.dart';
-import 'mistral_provider.dart';
-import 'openrouter_provider.dart';
-import 'groq_provider.dart';
-import 'ollama_provider.dart';
+import 'llm_provider.dart';
+import 'openai_provider.dart';
 
-/// Factory that creates the appropriate [LlmProvider] for a given type.
-class LlmProviderFactory {
-  LlmProviderFactory({
-    required Dio dio,
-    required FlutterSecureStorage secureStorage,
-  })  : _dio = dio,
-        _secureStorage = secureStorage;
+const ollamaBaseUrl = 'http://localhost:11434';
 
-  final Dio _dio;
-  final FlutterSecureStorage _secureStorage;
-
-  /// Create a provider instance for the given [type].
-  LlmProvider create(LlmProviderType type) {
-    return switch (type) {
-      LlmProviderType.anthropic => AnthropicProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.openai => OpenAiProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.google => GoogleProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.mistral => MistralProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.openRouter => OpenRouterProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.groq => GroqProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-      LlmProviderType.ollama => OllamaProvider(
-          dio: _dio,
-          secureStorage: _secureStorage,
-        ),
-    };
-  }
+/// Creates the [LlmProvider] for [type] with the given [apiKey].
+LlmProvider createLlmProvider(
+  LlmProviderType type, {
+  required Dio dio,
+  required String apiKey,
+}) {
+  return switch (type) {
+    LlmProviderType.anthropic => AnthropicProvider(dio: dio, apiKey: apiKey),
+    LlmProviderType.openai => OpenAiProvider(dio: dio, apiKey: apiKey),
+    LlmProviderType.google => GoogleProvider(dio: dio, apiKey: apiKey),
+    LlmProviderType.mistral => ChatCompletionsProvider(
+        dio: dio,
+        apiKey: apiKey,
+        baseUrl: 'https://api.mistral.ai/v1',
+        shortToolIds: true,
+      ),
+    LlmProviderType.openRouter => ChatCompletionsProvider(
+        dio: dio,
+        apiKey: apiKey,
+        baseUrl: 'https://openrouter.ai/api/v1',
+        extraHeaders: const {'X-Title': 'FocusFlow'},
+      ),
+    LlmProviderType.groq => ChatCompletionsProvider(
+        dio: dio,
+        apiKey: apiKey,
+        baseUrl: 'https://api.groq.com/openai/v1',
+      ),
+    LlmProviderType.ollama => ChatCompletionsProvider(
+        dio: dio,
+        baseUrl: '$ollamaBaseUrl/v1',
+      ),
+  };
 }

@@ -4,6 +4,8 @@ import 'package:injectable/injectable.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:focusflow/core/database/app_database.dart';
+import 'package:focusflow/features/agent_chat/data/datasources/agent_memory.dart';
+import 'package:focusflow/features/agent_chat/data/datasources/chat_local_datasource.dart';
 import 'package:focusflow/features/task/data/datasources/task_local_datasource.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/chat_api_service.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/whisper_service.dart';
@@ -22,16 +24,26 @@ abstract class RegisterServicesModule {
       ));
 
   @lazySingleton
-  FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
+  FlutterSecureStorage get secureStorage => const FlutterSecureStorage(
+        // The data protection keychain needs a signing entitlement that
+        // unsigned local macOS builds do not have.
+        mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+      );
 
   @lazySingleton
   AppDatabase get appDatabase => AppDatabase();
 
   @lazySingleton
-  TaskDao get taskDao => TaskDao(appDatabase);
+  TaskDao taskDao(AppDatabase db) => TaskDao(db);
 
   @lazySingleton
-  PomodoroDao get pomodoroDao => PomodoroDao(appDatabase);
+  PomodoroDao pomodoroDao(AppDatabase db) => PomodoroDao(db);
+
+  @lazySingleton
+  ChatDao chatDao(AppDatabase db) => ChatDao(db);
+
+  @lazySingleton
+  AgentMemory agentMemory(SharedPreferences prefs) => AgentMemory(prefs);
 
   @lazySingleton
   ChatApiService chatApiService(SharedPreferences prefs) => ChatApiService(

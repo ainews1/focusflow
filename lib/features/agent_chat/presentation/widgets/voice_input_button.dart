@@ -7,12 +7,13 @@ import 'package:record/record.dart';
 
 import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/core/error/failures.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/whisper_service.dart';
 
 /// A microphone button that records audio and transcribes via Groq Whisper.
 ///
 /// On Linux uses pw-record (PipeWire native).
-/// On Android/iOS/Windows uses the record package.
+/// Everywhere else it uses the record package.
 class VoiceInputButton extends StatefulWidget {
   const VoiceInputButton({
     required this.onTextReceived,
@@ -47,7 +48,9 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   }
 
   void _stopAll() {
-    try { _process?.kill(ProcessSignal.sigint); } catch (_) {}
+    try {
+      _process?.kill(ProcessSignal.sigint);
+    } catch (_) {}
     _process = null;
   }
 
@@ -57,7 +60,8 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(msg), duration: const Duration(seconds: 4)));
+      ..showSnackBar(
+          SnackBar(content: Text(msg), duration: const Duration(seconds: 4)));
   }
 
   Future<void> _handleTap() async {
@@ -70,9 +74,13 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
         await _stopAndTranscribe();
       }
     } catch (e) {
-      _snack('Voice error: $e');
+      if (mounted) _snack(context.l10n.voiceError('$e'));
       _stopAll();
-      if (mounted) setState(() { _isRecording = false; _isTranscribing = false; });
+      if (mounted)
+        setState(() {
+          _isRecording = false;
+          _isTranscribing = false;
+        });
     }
   }
 
@@ -83,37 +91,43 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   Future<void> _startRecording() async {
     final dir = await getTemporaryDirectory();
     final ext = _isLinux ? 'wav' : 'm4a';
-    final path = '${dir.path}/focusflow_rec_${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final path =
+        '${dir.path}/focusflow_rec_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
     if (_isLinux) {
       await _startLinuxRecording(path);
-    } else {
-      await _startMobileRecording(path);
+    } else if (!await _startMobileRecording(path)) {
+      return;
     }
 
+    if (!mounted) return;
     _filePath = path;
     setState(() => _isRecording = true);
   }
 
   Future<void> _startLinuxRecording(String path) async {
     final process = await Process.start('pw-record', [
-      '--format=s16', '--rate=16000', '--channels=1', path,
+      '--format=s16',
+      '--rate=16000',
+      '--channels=1',
+      path,
     ]);
     process.stdout.drain<void>();
     process.stderr.drain<void>();
     _process = process;
   }
 
-  Future<void> _startMobileRecording(String path) async {
+  Future<bool> _startMobileRecording(String path) async {
     _recorder ??= AudioRecorder();
     if (!await _recorder!.hasPermission()) {
-      _snack('Microphone permission required');
-      return;
+      if (mounted) _snack(context.l10n.micPermission);
+      return false;
     }
     await _recorder!.start(
       const RecordConfig(encoder: AudioEncoder.aacLc),
       path: path,
     );
+    return true;
   }
 
   // ---------------------------------------------------------------------------
@@ -121,7 +135,10 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   // ---------------------------------------------------------------------------
 
   Future<void> _stopAndTranscribe() async {
-    setState(() { _isRecording = false; _isTranscribing = true; });
+    setState(() {
+      _isRecording = false;
+      _isTranscribing = true;
+    });
 
     if (_isLinux) {
       await _stopLinux();
@@ -133,17 +150,21 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
 
     final path = _filePath;
     _filePath = null;
+    if (!mounted) return;
+    final l10n = context.l10n;
 
     if (path == null || !File(path).existsSync()) {
-      _snack('Recording file not found');
+      _snack(l10n.recordingNotFound);
       setState(() => _isTranscribing = false);
       return;
     }
 
     final size = File(path).lengthSync();
     if (size < 1000) {
-      _snack('Recording too short. Speak longer.');
-      try { File(path).deleteSync(); } catch (_) {}
+      _snack(l10n.recordingTooShort);
+      try {
+        File(path).deleteSync();
+      } catch (_) {}
       setState(() => _isTranscribing = false);
       return;
     }
@@ -158,9 +179,11 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     } on WhisperTranscriptionFailure catch (e) {
       _snack(e.message);
     } catch (e) {
-      _snack('Transcription error: $e');
+      _snack(l10n.transcriptionError('$e'));
     } finally {
-      try { File(path).deleteSync(); } catch (_) {}
+      try {
+        File(path).deleteSync();
+      } catch (_) {}
       if (mounted) setState(() => _isTranscribing = false);
     }
   }
@@ -170,14 +193,19 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
       _process?.kill(ProcessSignal.sigint);
       await _process?.exitCode.timeout(
         const Duration(seconds: 3),
-        onTimeout: () { _process?.kill(); return -1; },
+        onTimeout: () {
+          _process?.kill();
+          return -1;
+        },
       );
     } catch (_) {}
     _process = null;
   }
 
   Future<void> _stopMobile() async {
-    try { await _recorder?.stop(); } catch (_) {}
+    try {
+      await _recorder?.stop();
+    } catch (_) {}
   }
 
   // ---------------------------------------------------------------------------
@@ -190,10 +218,12 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
 
     if (_isTranscribing) {
       return SizedBox(
-        width: 40, height: 40,
+        width: 40,
+        height: 40,
         child: Padding(
           padding: const EdgeInsets.all(8),
-          child: CircularProgressIndicator(strokeWidth: 2.5, color: colorScheme.primary),
+          child: CircularProgressIndicator(
+              strokeWidth: 2.5, color: colorScheme.primary),
         ),
       );
     }
@@ -202,14 +232,14 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
       return IconButton(
         onPressed: _handleTap,
         icon: Icon(Icons.stop_circle, color: colorScheme.error, size: 28),
-        tooltip: 'Stop recording',
+        tooltip: context.l10n.stopRecording,
       );
     }
 
     return IconButton(
       onPressed: widget.disabled ? null : _handleTap,
       icon: const Icon(Icons.mic),
-      tooltip: 'Voice input',
+      tooltip: context.l10n.voiceInput,
     );
   }
 }

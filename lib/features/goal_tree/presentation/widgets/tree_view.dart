@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/goal_tree/domain/entities/goal_tree_node.dart';
 import 'package:focusflow/features/task/domain/entities/task_entity.dart';
 
@@ -217,8 +218,8 @@ class _GoalTreeViewState extends State<GoalTreeView>
 
   // -- Status colors --------------------------------------------------------
 
-  static const _doneColor = Color(0xFF00E676);
-  static const _activeColor = Color(0xFFFFAB40);
+  static const _doneColor = Color(0xFF3DD68C);
+  static const _activeColor = Color(0xFFFFB454);
   static const _todoColor = Color(0xFF455A64);
 
   Color _nodeColor(GoalTreeNode n) => switch (n.task.status) {
@@ -271,9 +272,9 @@ class _GoalTreeViewState extends State<GoalTreeView>
               center: Alignment(0, -0.2),
               radius: 1.4,
               colors: [
-                Color(0xFF141428),
-                Color(0xFF0C0C1A),
-                Color(0xFF060610),
+                Color(0xFF151929),
+                Color(0xFF0F121C),
+                Color(0xFF0B0D12),
               ],
             ),
           ),
@@ -309,7 +310,8 @@ class _GoalTreeViewState extends State<GoalTreeView>
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      'Tap to expand/collapse  \u2022  Long press for actions  \u2022  Drag to move',
+                      context.l10n.treeHint,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.3),
                         fontSize: 10,
@@ -512,7 +514,7 @@ class _GraphPainter extends CustomPainter {
         canvas.drawCircle(
           badgePos,
           badgeRadius,
-          Paint()..color = const Color(0xFF1A1A2E),
+          Paint()..color = const Color(0xFF171B28),
         );
         canvas.drawCircle(
           badgePos,

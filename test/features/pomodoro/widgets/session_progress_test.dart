@@ -71,21 +71,9 @@ void main() {
         currentSession: 3,
       ));
 
-      final containers = tester
-          .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
-          .toList();
-
-      // Current session (index 2) should be 14x14 (larger).
-      final currentConstraints = containers[2].constraints;
-      expect(currentConstraints, isNull); // Size is set via width/height.
-      // Check via the decoration or widget properties - the current dot is
-      // 14x14 and non-current ones are 10x10.
-      // AnimatedContainer doesn't expose width/height directly on the widget,
-      // so we verify via the BoxConstraints derived from the rendered widget.
-      final currentSize = tester
-          .getSize(find.byType(AnimatedContainer).at(2));
-      final otherSize = tester
-          .getSize(find.byType(AnimatedContainer).at(3));
+      // The current dot is 14x14, the others 10x10.
+      final currentSize = tester.getSize(find.byType(AnimatedContainer).at(2));
+      final otherSize = tester.getSize(find.byType(AnimatedContainer).at(3));
 
       // Current session dot should be larger than a non-current, non-completed dot.
       expect(currentSize.width, greaterThan(otherSize.width));

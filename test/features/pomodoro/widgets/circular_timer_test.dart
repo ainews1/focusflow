@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:focusflow/app/theme/app_theme.dart';
 import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart';
 import 'package:focusflow/features/pomodoro/presentation/widgets/circular_timer.dart';
 
@@ -70,7 +71,13 @@ void main() {
     testWidgets('CustomPainter is present', (tester) async {
       await tester.pumpWidget(buildSubject());
 
-      expect(find.byType(CustomPaint), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(CircularTimer),
+          matching: find.byType(CustomPaint),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('work type uses primary color for label', (tester) async {
@@ -89,7 +96,7 @@ void main() {
 
       final labelFinder = find.text('Short Break');
       final labelWidget = tester.widget<Text>(labelFinder);
-      expect(labelWidget.style?.color, equals(const Color(0xFF4CAF50)));
+      expect(labelWidget.style?.color, equals(AppColors.success));
     });
 
     testWidgets('longBreak type uses blue color for label', (tester) async {
@@ -97,7 +104,7 @@ void main() {
 
       final labelFinder = find.text('Long Break');
       final labelWidget = tester.widget<Text>(labelFinder);
-      expect(labelWidget.style?.color, equals(const Color(0xFF2196F3)));
+      expect(labelWidget.style?.color, equals(AppColors.priorityMedium));
     });
   });
 }

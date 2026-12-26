@@ -18,13 +18,14 @@ class TasksTable extends Table {
   DateTimeColumn get dueDate => dateTime().nullable()();
   DateTimeColumn get scheduledStart => dateTime().nullable()();
   DateTimeColumn get scheduledEnd => dateTime().nullable()();
-  IntColumn get estimatedPomodoros => integer().withDefault(const Constant(1))();
-  IntColumn get completedPomodoros => integer().withDefault(const Constant(0))();
+  IntColumn get estimatedPomodoros =>
+      integer().withDefault(const Constant(1))();
+  IntColumn get completedPomodoros =>
+      integer().withDefault(const Constant(0))();
   BoolColumn get isRecurring => boolean().withDefault(const Constant(false))();
   TextColumn get recurringRule => text().nullable()(); // JSON
-  TextColumn get parentTaskId => text()
-      .nullable()
-      .references(TasksTable, #id)();
+  TextColumn get parentTaskId =>
+      text().nullable().references(TasksTable, #id)();
   BoolColumn get isGoal => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
@@ -60,11 +61,31 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
 
   // ---- Basic CRUD ----------------------------------------------------------
 
+  /// Standalone tasks, plus goal steps that are due or scheduled today.
+  Expression<bool> _isListed($TasksTableTable t) {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day);
+    final end = DateTime(now.year, now.month, now.day + 1);
+    Expression<bool> today(Expression<DateTime> column) =>
+        column.isBiggerOrEqualValue(start) & column.isSmallerThanValue(end);
+    return t.isGoal.equals(false) &
+        (t.parentTaskId.isNull() | today(t.scheduledStart) | today(t.dueDate));
+  }
+
+  /// Every task with a calendar slot, including goal steps.
+  Future<List<TasksTableData>> getScheduledTasks() {
+    return (select(tasksTable)
+          ..where(
+            (t) => t.scheduledStart.isNotNull() & t.scheduledEnd.isNotNull(),
+          ))
+        .get();
+  }
+
   /// Watch all tasks ordered by creation date (newest first).
-  /// Excludes goals and tasks that belong to a goal tree.
+  /// Goals are excluded; see [_isListed].
   Stream<List<TasksTableData>> watchAllTasks() {
     return (select(tasksTable)
-          ..where((t) => t.isGoal.equals(false) & t.parentTaskId.isNull())
+          ..where(_isListed)
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))
@@ -72,10 +93,10 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   }
 
   /// Get all tasks as a one-shot future.
-  /// Excludes goals and tasks that belong to a goal tree.
+  /// Goals are excluded; see [_isListed].
   Future<List<TasksTableData>> getAllTasks() {
     return (select(tasksTable)
-          ..where((t) => t.isGoal.equals(false) & t.parentTaskId.isNull())
+          ..where(_isListed)
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))
@@ -196,8 +217,7 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   /// Remove a tag link from a task.
   Future<void> removeTagFromTask(String taskId, String tagId) {
     return (delete(taskTagsTable)
-          ..where(
-              (tt) => tt.taskId.equals(taskId) & tt.tagId.equals(tagId)))
+          ..where((tt) => tt.taskId.equals(taskId) & tt.tagId.equals(tagId)))
         .go();
   }
 
@@ -220,8 +240,7 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   /// Get all root goals (isGoal=true, no parent).
   Future<List<TasksTableData>> getAllGoals() {
     return (select(tasksTable)
-          ..where(
-              (t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
+          ..where((t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
           ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
         .get();
   }
@@ -229,8 +248,7 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   /// Watch all root goals reactively.
   Stream<List<TasksTableData>> watchAllGoals() {
     return (select(tasksTable)
-          ..where(
-              (t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
+          ..where((t) => t.isGoal.equals(true) & t.parentTaskId.isNull())
           ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
         .watch();
   }
@@ -257,8 +275,7 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Future<List<TasksTableData>> searchTasks(String query) {
     final pattern = '%$query%';
     return (select(tasksTable)
-          ..where((t) =>
-              t.title.like(pattern) | t.description.like(pattern))
+          ..where((t) => t.title.like(pattern) | t.description.like(pattern))
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))
@@ -269,8 +286,7 @@ class TaskDao extends DatabaseAccessor<AppDatabase> with _$TaskDaoMixin {
   Stream<List<TasksTableData>> watchSearchTasks(String query) {
     final pattern = '%$query%';
     return (select(tasksTable)
-          ..where((t) =>
-              t.title.like(pattern) | t.description.like(pattern))
+          ..where((t) => t.title.like(pattern) | t.description.like(pattern))
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
           ]))

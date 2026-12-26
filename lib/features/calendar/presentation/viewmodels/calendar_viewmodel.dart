@@ -130,5 +130,4 @@ class CalendarViewModel extends _$CalendarViewModel {
 }
 
 @riverpod
-CalendarRepository calendarRepository(Ref ref) =>
-    getIt<CalendarRepository>();
+CalendarRepository calendarRepository(Ref ref) => getIt<CalendarRepository>();

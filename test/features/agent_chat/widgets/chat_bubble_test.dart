@@ -61,10 +61,12 @@ void main() {
       ));
 
       final column = tester.widget<Column>(
-        find.descendant(
-          of: find.byType(ChatBubble),
-          matching: find.byType(Column),
-        ),
+        find
+            .descendant(
+              of: find.byType(ChatBubble),
+              matching: find.byType(Column),
+            )
+            .first,
       );
       expect(column.crossAxisAlignment, CrossAxisAlignment.start);
     });
@@ -78,9 +80,8 @@ void main() {
       final primaryColor = Theme.of(context).colorScheme.primary;
 
       // Find the Container that has the bubble decoration.
-      final containers = tester
-          .widgetList<Container>(find.byType(Container))
-          .where((c) {
+      final containers =
+          tester.widgetList<Container>(find.byType(Container)).where((c) {
         final decoration = c.decoration;
         if (decoration is BoxDecoration) {
           return decoration.color == primaryColor;
@@ -100,9 +101,8 @@ void main() {
       final surfaceColor =
           Theme.of(context).colorScheme.surfaceContainerHighest;
 
-      final containers = tester
-          .widgetList<Container>(find.byType(Container))
-          .where((c) {
+      final containers =
+          tester.widgetList<Container>(find.byType(Container)).where((c) {
         final decoration = c.decoration;
         if (decoration is BoxDecoration) {
           return decoration.color == surfaceColor;

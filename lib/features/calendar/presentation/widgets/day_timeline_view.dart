@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:focusflow/core/constants/app_constants.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/calendar/domain/entities/calendar_entity.dart';
 import 'package:focusflow/features/calendar/presentation/widgets/time_block_widget.dart';
 
@@ -101,12 +103,13 @@ class _DayTimelineViewState extends State<DayTimelineView> {
                     ? () => widget.onBlockTap!(block)
                     : null,
                 onDragEnd: widget.onBlockMoved != null
-                    ? (details) {
+                    ? (dy) {
                         final duration =
                             block.endTime.difference(block.startTime);
-                        final dy = details.offset.dy;
+                        // Snap to quarter hours.
                         final minutesDelta =
-                            (dy / _slotHeight * 60).round();
+                            (dy / _slotHeight * 4).round() * 15;
+                        if (minutesDelta == 0) return;
                         final newStart = block.startTime
                             .add(Duration(minutes: minutesDelta));
                         final newEnd = newStart.add(duration);
@@ -116,9 +119,7 @@ class _DayTimelineViewState extends State<DayTimelineView> {
               ),
 
             // Current time indicator.
-            if (isToday &&
-                now.hour >= _startHour &&
-                now.hour <= _endHour)
+            if (isToday && now.hour >= _startHour && now.hour <= _endHour)
               Positioned(
                 top: _timeToOffset(now),
                 left: 48,
@@ -158,7 +159,8 @@ class _HourRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final label = _formatHour(hour);
+    final label =
+        DateFormat.j(context.dateLocale).format(DateTime(2020, 1, 1, hour));
 
     return GestureDetector(
       onTap: onTap,
@@ -196,12 +198,5 @@ class _HourRow extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _formatHour(int hour) {
-    if (hour == 0 || hour == 12) {
-      return '${hour == 0 ? 12 : 12} ${hour < 12 ? 'AM' : 'PM'}';
-    }
-    return '${hour > 12 ? hour - 12 : hour} ${hour < 12 ? 'AM' : 'PM'}';
   }
 }

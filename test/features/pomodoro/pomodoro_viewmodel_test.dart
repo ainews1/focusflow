@@ -6,6 +6,7 @@ import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart
 import 'package:focusflow/features/pomodoro/domain/repositories/pomodoro_repository.dart';
 import 'package:focusflow/features/pomodoro/presentation/states/pomodoro_state.dart';
 import 'package:focusflow/features/pomodoro/presentation/viewmodels/pomodoro_viewmodel.dart';
+import 'package:focusflow/shared/services/timer_sound.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:mocktail/mocktail.dart';
@@ -37,6 +38,7 @@ const _testConfig = TimerConfig(
 void main() {
   late MockPomodoroRepository mockRepo;
   late ProviderContainer container;
+  var beeps = 0;
 
   setUpAll(() {
     registerFallbackValue(FakePomodoroSession());
@@ -45,22 +47,22 @@ void main() {
 
   setUp(() {
     mockRepo = MockPomodoroRepository();
+    beeps = 0;
 
     // Default stubs for _init() which runs in build().
     when(() => mockRepo.getConfig())
         .thenAnswer((_) async => const Right(_testConfig));
     when(() => mockRepo.getStats())
         .thenAnswer((_) async => const Right(PomodoroStats()));
-    when(() => mockRepo.saveSession(any()))
-        .thenAnswer((_) async => Right(
-              PomodoroSession(
-                id: 'saved',
-                type: TimerType.work,
-                duration: _testConfig.workDuration,
-                startedAt: DateTime.now(),
-                wasCompleted: true,
-              ),
-            ));
+    when(() => mockRepo.saveSession(any())).thenAnswer((_) async => Right(
+          PomodoroSession(
+            id: 'saved',
+            type: TimerType.work,
+            duration: _testConfig.workDuration,
+            startedAt: DateTime.now(),
+            wasCompleted: true,
+          ),
+        ));
     when(() => mockRepo.saveConfig(any()))
         .thenAnswer((_) async => const Right(null));
   });
@@ -73,6 +75,7 @@ void main() {
     container = ProviderContainer(
       overrides: [
         pomodoroRepositoryProvider.overrideWithValue(mockRepo),
+        timerSoundProvider.overrideWithValue(() async => beeps++),
       ],
     );
     container.listen(pomodoroViewModelProvider, (_, __) {});
@@ -100,12 +103,10 @@ void main() {
 
       test('falls back to defaults when repository fails', () async {
         when(() => mockRepo.getConfig()).thenAnswer(
-          (_) async =>
-              const Left(Failure.cache(message: 'no config')),
+          (_) async => const Left(Failure.cache(message: 'no config')),
         );
         when(() => mockRepo.getStats()).thenAnswer(
-          (_) async =>
-              const Left(Failure.cache(message: 'no stats')),
+          (_) async => const Left(Failure.cache(message: 'no stats')),
         );
 
         final c = createContainer();
@@ -195,7 +196,8 @@ void main() {
         notifier.start();
 
         // Wait for at least one tick.
-        await Future<void>.delayed(const Duration(seconds: 1, milliseconds: 200));
+        await Future<void>.delayed(
+            const Duration(seconds: 1, milliseconds: 200));
 
         final state = c.read(pomodoroViewModelProvider);
         expect(state, isA<PomodoroRunning>());
@@ -230,6 +232,7 @@ void main() {
         expect(breakState.remaining, _testConfig.shortBreakDuration);
 
         verify(() => mockRepo.saveSession(any())).called(1);
+        expect(beeps, 1);
       });
     });
 
@@ -278,6 +281,7 @@ void main() {
 
         final state = c.read(pomodoroViewModelProvider);
         expect(state, isA<PomodoroBreakTime>());
+        expect(beeps, 0, reason: 'skipping is silent');
       });
 
       test('advances from break to idle (autoStartWork=false)', () async {

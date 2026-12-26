@@ -18,8 +18,8 @@ class TreeNodeWidget extends StatelessWidget {
   final bool isRoot;
   final void Function(TaskEntity task)? onNodeTap;
 
-  static const _doneGlow = Color(0xFF00E676);
-  static const _activeGlow = Color(0xFFFFAB40);
+  static const _doneGlow = Color(0xFF3DD68C);
+  static const _activeGlow = Color(0xFFFFB454);
   static const _todoColor = Color(0xFF455A64);
 
   Color get _nodeColor => switch (node.task.status) {
@@ -127,9 +127,8 @@ class TreeNodeWidget extends StatelessWidget {
 
     // Pop-in animation for completed nodes
     if (isDone) {
-      nodeWidget = nodeWidget
-          .animate()
-          .scaleXY(begin: 0.9, end: 1.0, duration: 400.ms, curve: Curves.elasticOut);
+      nodeWidget = nodeWidget.animate().scaleXY(
+          begin: 0.9, end: 1.0, duration: 400.ms, curve: Curves.elasticOut);
     }
 
     return nodeWidget;

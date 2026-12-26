@@ -63,5 +63,352 @@
   "noInternet": "No internet connection",
   "month": "Month",
   "week": "Week",
-  "day": "Day"
+  "day": "Day",
+  "language": "Language",
+  "systemLanguage": "System default",
+  "navFocus": "Focus",
+  "navGoals": "Goals",
+  "quickAdd": "Quick add",
+  "quickAddBar": "Quick add a task…",
+  "quickAddHint": "Call Jonas Friday 3pm, urgent",
+  "quickAddReadByAi": "Read by AI. Edit the text to try again.",
+  "quickAddReadOffline": "Read offline. Edit the text to try again.",
+  "quickAddRead": "Read it",
+  "addTask": "Add task",
+  "taskSaveFailed": "Could not save the task.",
+  "taskAdded": "Added \"{title}\"",
+  "@taskAdded": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "taskSaved": "Task saved",
+  "newTask": "New Task",
+  "titleRequired": "Title is required",
+  "status": "Status",
+  "dueOn": "Due: {date}",
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "setDueDate": "Set due date",
+  "addTag": "Add Tag",
+  "tagName": "Tag name",
+  "add": "Add",
+  "saveChanges": "Save Changes",
+  "deleteForeverMessage": "\"{title}\" will be permanently deleted.",
+  "@deleteForeverMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteWithSubtasksMessage": "\"{title}\" and all its sub-tasks will be permanently deleted.",
+  "@deleteWithSubtasksMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyTasksTitle": "Nothing on your list",
+  "emptyTasksBody": "Add a task, or find your goal steps under Goals. Steps show up here when they are due or scheduled today.",
+  "changeStatus": "Change status",
+  "greetingNight": "Still up?",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "focusing": "Focusing",
+  "paused": "Paused",
+  "breakLabel": "Break",
+  "startFocus": "Start focus",
+  "doneToday": "{count} done today",
+  "@doneToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "niceWork": "Nice work",
+  "planMyDay": "Plan my day",
+  "planMyDaySubtitle": "AI fills your calendar",
+  "planMyDayPrompt": "Plan my day: schedule my open tasks into the calendar, most important first, with breaks.",
+  "planWithAi": "Plan with AI",
+  "planDatePrompt": "Plan {date}: schedule my open tasks into the calendar, most important first, with breaks.",
+  "@planDatePrompt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noTasksScheduled": "No tasks scheduled",
+  "skipBreak": "Skip Break",
+  "newSession": "New Session",
+  "selectTask": "Select a task",
+  "suggestBreakDown": "Break down a goal",
+  "suggestBreakDownPrompt": "Help me break a goal into steps. Ask me what the goal is.",
+  "suggestNow": "What should I do now?",
+  "suggestNowPrompt": "Look at my tasks and calendar and tell me the one thing to do now.",
+  "suggestProgress": "How am I doing?",
+  "suggestProgressPrompt": "Summarize my progress and what is overdue.",
+  "clearChatTitle": "Clear this chat?",
+  "clearChatBody": "Your tasks and saved memories are kept.",
+  "clear": "Clear",
+  "aiSettingsAndMemory": "AI settings and memory",
+  "needApiKey": "Add an API key, or pick Ollama, to use the agent.",
+  "settings": "Settings",
+  "chatWelcomeTitle": "What are we doing?",
+  "chatWelcomeBody": "I can plan your day, break down goals, manage tasks and start the timer.",
+  "chatHint": "Ask FocusFlow…",
+  "stop": "Stop",
+  "send": "Send",
+  "aiSettings": "AI settings",
+  "provider": "Provider",
+  "model": "Model",
+  "loadModels": "Load my models",
+  "customModel": "Custom model",
+  "modelId": "Model ID",
+  "typeModelId": "Type an ID",
+  "noModels": "The provider returned no models.",
+  "loadModelsFailed": "Could not load models: {error}",
+  "@loadModelsFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "getKey": "Get a key",
+  "removeKey": "Remove key",
+  "apiKey": "API key",
+  "replaceKey": "Replace saved key",
+  "providerApiKey": "{provider} API key",
+  "@providerApiKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "runsLocally": "Runs on this computer, no key needed",
+  "keySaved": "Key saved",
+  "noKeyYet": "No key yet",
+  "memory": "Memory",
+  "memoryEmpty": "Nothing remembered yet",
+  "memoryHint": "Tell the agent how you work, e.g. \"I focus best before noon\".",
+  "forget": "Forget",
+  "voiceInput": "Voice input",
+  "voiceEnabled": "Enabled with your Groq key",
+  "voiceNeedsKey": "Add a free Groq key to dictate",
+  "privacyNote": "Keys are kept in your system keychain. Your messages, tasks the agent looks up and remembered facts are sent to the selected provider.",
+  "stopRecording": "Stop recording",
+  "voiceError": "Voice error: {error}",
+  "@voiceError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "micPermission": "Microphone permission required",
+  "recordingNotFound": "Recording file not found",
+  "recordingTooShort": "Recording too short. Speak longer.",
+  "transcriptionError": "Transcription error: {error}",
+  "@transcriptionError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "actListTasks": "Looked through your tasks",
+  "actAddTask": "Add task: {title}",
+  "@actAddTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actUpdateTask": "Update task: {title}",
+  "@actUpdateTask": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actUpdateATask": "Update a task",
+  "actDeleted": "Deleted \"{title}\"",
+  "@actDeleted": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actDeleteConfirm": "Delete \"{title}\"?",
+  "@actDeleteConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actDeleteATask": "Delete a task?",
+  "actCheckedDate": "Checked {date}",
+  "@actCheckedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actCheckedCalendar": "Checked the calendar",
+  "actPlanDate": "Plan {date} · blocks: {count}",
+  "@actPlanDate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actPlanDay": "Plan the day · blocks: {count}",
+  "@actPlanDay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actBreakDown": "Break down: {title}",
+  "@actBreakDown": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "actStartTimer": "Start focus timer",
+  "actProgress": "Checked your progress",
+  "actRemember": "Remember: {fact}",
+  "@actRemember": {
+    "placeholders": {
+      "fact": {
+        "type": "String"
+      }
+    }
+  },
+  "actForget": "Forget a memory",
+  "untitled": "Untitled",
+  "taskDeleteFailed": "That task could not be deleted. It may already be gone.",
+  "goal": "Goal",
+  "markDone": "Mark as Done",
+  "reopenTask": "Reopen Task",
+  "editInTasks": "Edit in Tasks",
+  "deleteGoal": "Delete Goal",
+  "removeTask": "Remove Task",
+  "deleteGoalTitle": "Delete goal?",
+  "removeTaskTitle": "Remove task?",
+  "remove": "Remove",
+  "taskName": "Task name",
+  "completedOf": "{completed} of {total} completed",
+  "@completedOf": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "task": "Task",
+  "breakDownWithAi": "Break down with AI",
+  "goalQuestion": "What do you want to achieve?",
+  "goalHint": "Release my EP by March",
+  "breakDown": "Break down",
+  "breakDownPrompt": "Create a goal and break it into concrete steps with priorities and Pomodoro estimates: {goal}",
+  "@breakDownPrompt": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "newGoal": "New goal",
+  "descriptionOptional": "Description (optional)",
+  "create": "Create",
+  "createGoal": "Create Goal",
+  "goalsEmptyTitle": "Chart your path",
+  "goalsEmptyBody": "Create a goal, break it into tasks.\nWatch your constellation light up.",
+  "treeHint": "Tap to expand/collapse  •  Long press for actions  •  Drag to move",
+  "errTimeout": "The request timed out. Check your connection and try again.",
+  "errUnreachable": "Could not reach the server. Check your internet connection (or that Ollama is running).",
+  "errNetwork": "Network error: {error}",
+  "@errNetwork": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errKeyRejected": "The API key was rejected ({status}): {detail}",
+  "@errKeyRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "status": {
+        "type": "int"
+      }
+    }
+  },
+  "errModelNotFound": "Model or endpoint not found: {detail}\nPick another model in AI settings.",
+  "@errModelNotFound": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errRateLimit": "Rate limit or quota reached: {detail}",
+  "@errRateLimit": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errNoKey": "No {provider} API key yet. Add one in AI settings.",
+  "@errNoKey": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "errVoiceNoKey": "Add your free Groq API key in AI settings to use voice input. Get one at console.groq.com/keys",
+  "errNoSpeech": "No speech detected. Try again.",
+  "errVoiceKey": "Invalid Groq API key. Check AI settings.",
+  "errTranscription": "Transcription failed. Check your connection."
 }

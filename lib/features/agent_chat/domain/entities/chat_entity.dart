@@ -31,39 +31,3 @@ abstract class AgentFunctionCall with _$AgentFunctionCall {
   factory AgentFunctionCall.fromJson(Map<String, dynamic> json) =>
       _$AgentFunctionCallFromJson(json);
 }
-
-@freezed
-sealed class AgentAction with _$AgentAction {
-  const factory AgentAction.createTask({
-    required String title,
-    String? priority,
-    DateTime? dueDate,
-  }) = CreateTaskAction;
-
-  const factory AgentAction.updateTask({
-    required String taskId,
-    required Map<String, dynamic> updates,
-  }) = UpdateTaskAction;
-
-  const factory AgentAction.deleteTask({
-    required String taskId,
-  }) = DeleteTaskAction;
-
-  const factory AgentAction.queryTasks({
-    String? filter,
-  }) = QueryTasksAction;
-
-  const factory AgentAction.getSchedule({
-    required DateTime date,
-  }) = GetScheduleAction;
-
-  const factory AgentAction.startPomodoro({
-    String? taskId,
-  }) = StartPomodoroAction;
-
-  const factory AgentAction.suggestTimeBlocks() = SuggestTimeBlocksAction;
-
-  const factory AgentAction.summarizeProgress({
-    required String period,
-  }) = SummarizeProgressAction;
-}

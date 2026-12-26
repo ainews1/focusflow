@@ -199,4 +199,523 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get day => 'День';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get systemLanguage => 'Язык системы';
+
+  @override
+  String get navFocus => 'Фокус';
+
+  @override
+  String get navGoals => 'Цели';
+
+  @override
+  String get quickAdd => 'Быстро добавить';
+
+  @override
+  String get quickAddBar => 'Быстро добавить задачу…';
+
+  @override
+  String get quickAddHint => 'Позвонить Йонасу в пятницу в 15:00, срочно';
+
+  @override
+  String get quickAddReadByAi =>
+      'Распознано ИИ. Измените текст, чтобы попробовать снова.';
+
+  @override
+  String get quickAddReadOffline =>
+      'Распознано офлайн. Измените текст, чтобы попробовать снова.';
+
+  @override
+  String get quickAddRead => 'Распознать';
+
+  @override
+  String get addTask => 'Добавить задачу';
+
+  @override
+  String get taskSaveFailed => 'Не удалось сохранить задачу.';
+
+  @override
+  String taskAdded(String title) {
+    return 'Добавлено: «$title»';
+  }
+
+  @override
+  String get taskSaved => 'Задача сохранена';
+
+  @override
+  String get newTask => 'Новая задача';
+
+  @override
+  String get titleRequired => 'Введите название';
+
+  @override
+  String get status => 'Статус';
+
+  @override
+  String dueOn(String date) {
+    return 'Срок: $date';
+  }
+
+  @override
+  String get setDueDate => 'Указать срок';
+
+  @override
+  String get addTag => 'Добавить тег';
+
+  @override
+  String get tagName => 'Название тега';
+
+  @override
+  String get add => 'Добавить';
+
+  @override
+  String get saveChanges => 'Сохранить изменения';
+
+  @override
+  String deleteForeverMessage(String title) {
+    return '«$title» будет удалено навсегда.';
+  }
+
+  @override
+  String deleteWithSubtasksMessage(String title) {
+    return '«$title» и все подзадачи будут удалены навсегда.';
+  }
+
+  @override
+  String get emptyTasksTitle => 'Ваш список пуст';
+
+  @override
+  String get emptyTasksBody =>
+      'Добавьте задачу или найдите шаги к целям в разделе «Цели». Шаги появляются здесь, когда их срок наступает или они запланированы на сегодня.';
+
+  @override
+  String get changeStatus => 'Изменить статус';
+
+  @override
+  String get greetingNight => 'Ещё не спите?';
+
+  @override
+  String get greetingMorning => 'Доброе утро';
+
+  @override
+  String get greetingAfternoon => 'Добрый день';
+
+  @override
+  String get greetingEvening => 'Добрый вечер';
+
+  @override
+  String get focusing => 'В фокусе';
+
+  @override
+  String get paused => 'На паузе';
+
+  @override
+  String get breakLabel => 'Перерыв';
+
+  @override
+  String get startFocus => 'Начать фокус';
+
+  @override
+  String doneToday(int count) {
+    return 'Сегодня готово: $count';
+  }
+
+  @override
+  String minutesShort(int count) {
+    return '$count мин';
+  }
+
+  @override
+  String get niceWork => 'Отличная работа';
+
+  @override
+  String get planMyDay => 'Спланировать день';
+
+  @override
+  String get planMyDaySubtitle => 'ИИ заполнит календарь';
+
+  @override
+  String get planMyDayPrompt =>
+      'Спланируй мой день: внеси невыполненные задачи в календарь, сначала самые важные, с перерывами.';
+
+  @override
+  String get planWithAi => 'План с ИИ';
+
+  @override
+  String planDatePrompt(String date) {
+    return 'Спланируй $date: внеси невыполненные задачи в календарь, сначала самые важные, с перерывами.';
+  }
+
+  @override
+  String get noTasksScheduled => 'Нет запланированных задач';
+
+  @override
+  String get skipBreak => 'Пропустить перерыв';
+
+  @override
+  String get newSession => 'Новая сессия';
+
+  @override
+  String get selectTask => 'Выберите задачу';
+
+  @override
+  String get suggestBreakDown => 'Разбить цель на шаги';
+
+  @override
+  String get suggestBreakDownPrompt =>
+      'Помоги разбить цель на шаги. Спроси, какая у меня цель.';
+
+  @override
+  String get suggestNow => 'Что мне делать сейчас?';
+
+  @override
+  String get suggestNowPrompt =>
+      'Посмотри мои задачи и календарь и назови одно дело, которым стоит заняться сейчас.';
+
+  @override
+  String get suggestProgress => 'Как мои успехи?';
+
+  @override
+  String get suggestProgressPrompt =>
+      'Подведи итог моего прогресса и скажи, что просрочено.';
+
+  @override
+  String get clearChatTitle => 'Очистить этот чат?';
+
+  @override
+  String get clearChatBody => 'Задачи и сохранённые воспоминания останутся.';
+
+  @override
+  String get clear => 'Очистить';
+
+  @override
+  String get aiSettingsAndMemory => 'Настройки ИИ и память';
+
+  @override
+  String get needApiKey =>
+      'Чтобы пользоваться ассистентом, добавьте API-ключ или выберите Ollama.';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get chatWelcomeTitle => 'Чем займёмся?';
+
+  @override
+  String get chatWelcomeBody =>
+      'Я могу спланировать день, разбить цели на шаги, управлять задачами и запустить таймер.';
+
+  @override
+  String get chatHint => 'Спросите FocusFlow…';
+
+  @override
+  String get stop => 'Остановить';
+
+  @override
+  String get send => 'Отправить';
+
+  @override
+  String get aiSettings => 'Настройки ИИ';
+
+  @override
+  String get provider => 'Провайдер';
+
+  @override
+  String get model => 'Модель';
+
+  @override
+  String get loadModels => 'Загрузить мои модели';
+
+  @override
+  String get customModel => 'Другая модель';
+
+  @override
+  String get modelId => 'ID модели';
+
+  @override
+  String get typeModelId => 'Ввести ID';
+
+  @override
+  String get noModels => 'Провайдер не вернул ни одной модели.';
+
+  @override
+  String loadModelsFailed(String error) {
+    return 'Не удалось загрузить модели: $error';
+  }
+
+  @override
+  String get getKey => 'Получить ключ';
+
+  @override
+  String get removeKey => 'Удалить ключ';
+
+  @override
+  String get apiKey => 'API-ключ';
+
+  @override
+  String get replaceKey => 'Заменить сохранённый ключ';
+
+  @override
+  String providerApiKey(String provider) {
+    return 'API-ключ $provider';
+  }
+
+  @override
+  String get runsLocally => 'Работает на этом компьютере, ключ не нужен';
+
+  @override
+  String get keySaved => 'Ключ сохранён';
+
+  @override
+  String get noKeyYet => 'Ключа пока нет';
+
+  @override
+  String get memory => 'Память';
+
+  @override
+  String get memoryEmpty => 'Пока ничего не запомнено';
+
+  @override
+  String get memoryHint =>
+      'Расскажите ассистенту, как вы работаете, например: «Лучше всего я сосредоточен до полудня».';
+
+  @override
+  String get forget => 'Забыть';
+
+  @override
+  String get voiceInput => 'Голосовой ввод';
+
+  @override
+  String get voiceEnabled => 'Включено с вашим ключом Groq';
+
+  @override
+  String get voiceNeedsKey => 'Добавьте бесплатный ключ Groq для диктовки';
+
+  @override
+  String get privacyNote =>
+      'Ключи хранятся в системном хранилище ключей. Ваши сообщения, просматриваемые ассистентом задачи и запомненные факты отправляются выбранному провайдеру.';
+
+  @override
+  String get stopRecording => 'Остановить запись';
+
+  @override
+  String voiceError(String error) {
+    return 'Ошибка голосового ввода: $error';
+  }
+
+  @override
+  String get micPermission => 'Нужен доступ к микрофону';
+
+  @override
+  String get recordingNotFound => 'Файл записи не найден';
+
+  @override
+  String get recordingTooShort => 'Запись слишком короткая. Говорите дольше.';
+
+  @override
+  String transcriptionError(String error) {
+    return 'Ошибка расшифровки: $error';
+  }
+
+  @override
+  String get actListTasks => 'Просмотрены ваши задачи';
+
+  @override
+  String actAddTask(String title) {
+    return 'Добавить задачу: $title';
+  }
+
+  @override
+  String actUpdateTask(String title) {
+    return 'Обновить задачу: $title';
+  }
+
+  @override
+  String get actUpdateATask => 'Обновить задачу';
+
+  @override
+  String actDeleted(String title) {
+    return 'Удалено: «$title»';
+  }
+
+  @override
+  String actDeleteConfirm(String title) {
+    return 'Удалить «$title»?';
+  }
+
+  @override
+  String get actDeleteATask => 'Удалить задачу?';
+
+  @override
+  String actCheckedDate(String date) {
+    return 'Проверено: $date';
+  }
+
+  @override
+  String get actCheckedCalendar => 'Календарь проверен';
+
+  @override
+  String actPlanDate(int count, String date) {
+    return 'План на $date · блоков: $count';
+  }
+
+  @override
+  String actPlanDay(int count) {
+    return 'План дня · блоков: $count';
+  }
+
+  @override
+  String actBreakDown(String title) {
+    return 'Разбить на шаги: $title';
+  }
+
+  @override
+  String get actStartTimer => 'Запустить таймер фокуса';
+
+  @override
+  String get actProgress => 'Проверен ваш прогресс';
+
+  @override
+  String actRemember(String fact) {
+    return 'Запомнить: $fact';
+  }
+
+  @override
+  String get actForget => 'Забыть воспоминание';
+
+  @override
+  String get untitled => 'Без названия';
+
+  @override
+  String get taskDeleteFailed =>
+      'Не удалось удалить задачу. Возможно, её уже нет.';
+
+  @override
+  String get goal => 'Цель';
+
+  @override
+  String get markDone => 'Отметить как выполненное';
+
+  @override
+  String get reopenTask => 'Открыть задачу снова';
+
+  @override
+  String get editInTasks => 'Изменить в задачах';
+
+  @override
+  String get deleteGoal => 'Удалить цель';
+
+  @override
+  String get removeTask => 'Убрать задачу';
+
+  @override
+  String get deleteGoalTitle => 'Удалить цель?';
+
+  @override
+  String get removeTaskTitle => 'Убрать задачу?';
+
+  @override
+  String get remove => 'Убрать';
+
+  @override
+  String get taskName => 'Название задачи';
+
+  @override
+  String completedOf(int completed, int total) {
+    return 'Выполнено $completed из $total';
+  }
+
+  @override
+  String get task => 'Задача';
+
+  @override
+  String get breakDownWithAi => 'Разбить с ИИ';
+
+  @override
+  String get goalQuestion => 'Чего вы хотите достичь?';
+
+  @override
+  String get goalHint => 'Выпустить свой EP к марту';
+
+  @override
+  String get breakDown => 'Разбить';
+
+  @override
+  String breakDownPrompt(String goal) {
+    return 'Создай цель и разбей её на конкретные шаги с приоритетами и оценкой в помодоро: $goal';
+  }
+
+  @override
+  String get newGoal => 'Новая цель';
+
+  @override
+  String get descriptionOptional => 'Описание (необязательно)';
+
+  @override
+  String get create => 'Создать';
+
+  @override
+  String get createGoal => 'Создать цель';
+
+  @override
+  String get goalsEmptyTitle => 'Проложите свой путь';
+
+  @override
+  String get goalsEmptyBody =>
+      'Создайте цель, разбейте её на задачи.\nСмотрите, как загорается ваше созвездие.';
+
+  @override
+  String get treeHint =>
+      'Нажмите, чтобы развернуть/свернуть  •  Удерживайте для действий  •  Тяните для перемещения';
+
+  @override
+  String get errTimeout =>
+      'Время ожидания истекло. Проверьте подключение и попробуйте снова.';
+
+  @override
+  String get errUnreachable =>
+      'Сервер недоступен. Проверьте подключение к интернету (или запущен ли Ollama).';
+
+  @override
+  String errNetwork(String error) {
+    return 'Ошибка сети: $error';
+  }
+
+  @override
+  String errKeyRejected(String detail, int status) {
+    return 'API-ключ отклонён ($status): $detail';
+  }
+
+  @override
+  String errModelNotFound(String detail) {
+    return 'Модель или адрес не найдены: $detail\nВыберите другую модель в настройках ИИ.';
+  }
+
+  @override
+  String errRateLimit(String detail) {
+    return 'Достигнут лимит запросов или квота: $detail';
+  }
+
+  @override
+  String errNoKey(String provider) {
+    return 'Нет API-ключа $provider. Добавьте его в настройках ИИ.';
+  }
+
+  @override
+  String get errVoiceNoKey =>
+      'Чтобы использовать голосовой ввод, добавьте бесплатный API-ключ Groq в настройках ИИ. Получить: console.groq.com/keys';
+
+  @override
+  String get errNoSpeech => 'Речь не распознана. Попробуйте снова.';
+
+  @override
+  String get errVoiceKey => 'Неверный API-ключ Groq. Проверьте настройки ИИ.';
+
+  @override
+  String get errTranscription =>
+      'Не удалось расшифровать запись. Проверьте подключение.';
 }

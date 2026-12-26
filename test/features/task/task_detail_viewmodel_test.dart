@@ -87,8 +87,7 @@ void main() {
     group('load task by ID', () {
       test('loads task and emits loaded state', () async {
         final task = _task();
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
 
         final c = createContainer();
         await Future<void>.delayed(Duration.zero);
@@ -127,12 +126,10 @@ void main() {
         final newTask = _task(id: '', title: 'New Task');
         final savedTask = _task(id: 'generated-uuid', title: 'New Task');
 
-        when(() => mockCreate(any()))
-            .thenAnswer((_) async => Right(savedTask));
+        when(() => mockCreate(any())).thenAnswer((_) async => Right(savedTask));
 
         final c = createContainer(taskId: 'new');
-        final notifier =
-            c.read(taskDetailViewmodelProvider('new').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('new').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(TaskDetailIntent.save(newTask));
@@ -149,12 +146,10 @@ void main() {
         final newTask = _task(id: 'new', title: 'New Task');
         final savedTask = _task(id: 'generated-uuid', title: 'New Task');
 
-        when(() => mockCreate(any()))
-            .thenAnswer((_) async => Right(savedTask));
+        when(() => mockCreate(any())).thenAnswer((_) async => Right(savedTask));
 
         final c = createContainer(taskId: 'new');
-        final notifier =
-            c.read(taskDetailViewmodelProvider('new').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('new').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(TaskDetailIntent.save(newTask));
@@ -171,12 +166,10 @@ void main() {
 
         when(() => mockGetById('task-1'))
             .thenAnswer((_) async => Right(existingTask));
-        when(() => mockUpdate(any()))
-            .thenAnswer((_) async => Right(savedTask));
+        when(() => mockUpdate(any())).thenAnswer((_) async => Right(savedTask));
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(TaskDetailIntent.save(existingTask));
@@ -191,14 +184,12 @@ void main() {
         final task = _task(status: TaskStatus.todo);
         final updatedTask = _task(status: TaskStatus.inProgress);
 
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
         when(() => mockUpdate(any()))
             .thenAnswer((_) async => Right(updatedTask));
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(const TaskDetailIntent.toggleStatus());
@@ -215,14 +206,12 @@ void main() {
         final task = _task(status: TaskStatus.inProgress);
         final updatedTask = _task(status: TaskStatus.done);
 
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
         when(() => mockUpdate(any()))
             .thenAnswer((_) async => Right(updatedTask));
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(const TaskDetailIntent.toggleStatus());
@@ -236,14 +225,12 @@ void main() {
         final task = _task(status: TaskStatus.done);
         final updatedTask = _task(status: TaskStatus.todo);
 
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
         when(() => mockUpdate(any()))
             .thenAnswer((_) async => Right(updatedTask));
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(const TaskDetailIntent.toggleStatus());
@@ -255,8 +242,7 @@ void main() {
 
       test('does nothing if state is not loaded', () async {
         final c = createContainer(taskId: 'new');
-        final notifier =
-            c.read(taskDetailViewmodelProvider('new').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('new').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(const TaskDetailIntent.toggleStatus());
@@ -269,12 +255,10 @@ void main() {
     group('add subtask', () {
       test('appends subtask to current task', () async {
         final task = _task();
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         notifier.handleIntent(
@@ -295,8 +279,7 @@ void main() {
 
       test('does nothing if state is not loaded', () async {
         final c = createContainer(taskId: 'new');
-        final notifier =
-            c.read(taskDetailViewmodelProvider('new').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('new').notifier);
         await Future<void>.delayed(Duration.zero);
 
         notifier.handleIntent(
@@ -313,13 +296,11 @@ void main() {
       test('emits error state when create fails', () async {
         final newTask = _task(id: '', title: 'Failing Task');
         when(() => mockCreate(any())).thenAnswer(
-          (_) async =>
-              const Left(Failure.server(message: 'creation failed')),
+          (_) async => const Left(Failure.server(message: 'creation failed')),
         );
 
         final c = createContainer(taskId: 'new');
-        final notifier =
-            c.read(taskDetailViewmodelProvider('new').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('new').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(TaskDetailIntent.save(newTask));
@@ -334,16 +315,13 @@ void main() {
 
       test('emits error state when update fails', () async {
         final task = _task();
-        when(() => mockGetById('task-1'))
-            .thenAnswer((_) async => Right(task));
+        when(() => mockGetById('task-1')).thenAnswer((_) async => Right(task));
         when(() => mockUpdate(any())).thenAnswer(
-          (_) async =>
-              const Left(Failure.server(message: 'update failed')),
+          (_) async => const Left(Failure.server(message: 'update failed')),
         );
 
         final c = createContainer();
-        final notifier =
-            c.read(taskDetailViewmodelProvider('task-1').notifier);
+        final notifier = c.read(taskDetailViewmodelProvider('task-1').notifier);
         await Future<void>.delayed(Duration.zero);
 
         await notifier.handleIntent(TaskDetailIntent.save(task));

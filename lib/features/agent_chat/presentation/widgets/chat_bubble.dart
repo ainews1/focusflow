@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 import 'package:focusflow/features/agent_chat/presentation/widgets/action_card.dart';
 
-/// A single chat message bubble.
-///
-/// - **User** messages are right-aligned with the primary colour.
-/// - **Assistant** messages are left-aligned with the surface variant colour
-///   and support basic Markdown-style bold / italic rendering.
-/// - When [ChatMessage.isStreaming] is true an animated typing cursor is shown.
-/// - When the message contains a [AgentFunctionCall] an [ActionCard] is
-///   displayed instead of plain text.
+/// A single chat message: the user's on the right, the agent's Markdown on the
+/// left, and tool calls as [ActionCard]s.
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     required this.message,
     this.onActionTap,
+    this.onConfirmDelete,
     super.key,
   });
 
@@ -22,73 +18,75 @@ class ChatBubble extends StatelessWidget {
 
   /// Called when the user taps on an action card. Receives the function call.
   final void Function(AgentFunctionCall)? onActionTap;
-
-  bool get _isUser => message.role == ChatRole.user;
+  final VoidCallback? onConfirmDelete;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    // Skip tool-result messages (they are internal plumbing).
-    if (message.functionResult != null) {
+    final call = message.functionCall;
+    // A bare tool result is internal plumbing.
+    if (call == null && message.functionResult != null) {
       return const SizedBox.shrink();
     }
 
-    final alignment =
-        _isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start;
-
-    final bgColor = _isUser
-        ? colorScheme.primary
-        : colorScheme.surfaceContainerHighest;
-
-    final textColor = _isUser
-        ? colorScheme.onPrimary
-        : colorScheme.onSurface;
-
-    final borderRadius = BorderRadius.only(
-      topLeft: const Radius.circular(16),
-      topRight: const Radius.circular(16),
-      bottomLeft: Radius.circular(_isUser ? 16 : 4),
-      bottomRight: Radius.circular(_isUser ? 4 : 16),
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isUser = message.role == ChatRole.user;
+    final textColor = isUser ? scheme.onPrimary : scheme.onSurface;
+    final style = theme.textTheme.bodyMedium!.copyWith(
+      color: textColor,
+      height: 1.45,
     );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       child: Column(
-        crossAxisAlignment: alignment,
+        crossAxisAlignment:
+            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
         children: [
-          // Action card for tool-use messages.
-          if (message.functionCall != null)
+          if (call != null)
             ActionCard(
-              functionCall: message.functionCall!,
-              onTap: onActionTap != null
-                  ? () => onActionTap!(message.functionCall!)
-                  : null,
+              functionCall: call,
+              result: message.functionResult,
+              onTap: onActionTap == null ? null : () => onActionTap!(call),
+              onConfirmDelete: onConfirmDelete,
             )
           else
             Container(
-              constraints: BoxConstraints(
-                maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+              constraints: const BoxConstraints(maxWidth: 620),
+              margin: EdgeInsets.only(
+                left: isUser ? 40 : 0,
+                right: isUser ? 0 : 24,
               ),
               padding: const EdgeInsets.symmetric(
                 horizontal: 14,
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: bgColor,
-                borderRadius: borderRadius,
+                color: isUser ? scheme.primary : scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(isUser ? 18 : 4),
+                  bottomRight: Radius.circular(isUser ? 4 : 18),
+                ),
               ),
               child: message.isStreaming && message.content.isEmpty
                   ? _TypingIndicator(color: textColor)
-                  : _RichContentText(
-                      text: message.content,
-                      style: theme.textTheme.bodyMedium!.copyWith(
-                        color: textColor,
-                        height: 1.4,
-                      ),
-                      isStreaming: message.isStreaming,
-                    ),
+                  : isUser
+                      ? Text(message.content, style: style)
+                      : MarkdownBody(
+                          data: message.content,
+                          selectable: !message.isStreaming,
+                          styleSheet:
+                              MarkdownStyleSheet.fromTheme(theme).copyWith(
+                            p: style,
+                            listBullet: style,
+                            code: style.copyWith(
+                              fontFamily: 'monospace',
+                              backgroundColor: scheme.surfaceContainerLow,
+                            ),
+                          ),
+                        ),
             ),
         ],
       ),
@@ -97,109 +95,8 @@ class ChatBubble extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Markdown-lite text widget
-// ---------------------------------------------------------------------------
-
-/// Renders simple Markdown bold (`**text**`) and italic (`*text*`) inline
-/// formatting. For full Markdown support, swap with a `flutter_markdown`
-/// widget.
-class _RichContentText extends StatelessWidget {
-  const _RichContentText({
-    required this.text,
-    required this.style,
-    this.isStreaming = false,
-  });
-
-  final String text;
-  final TextStyle style;
-  final bool isStreaming;
-
-  @override
-  Widget build(BuildContext context) {
-    final spans = <InlineSpan>[];
-    final regex = RegExp(r'\*\*(.+?)\*\*|\*(.+?)\*|([^*]+)');
-
-    for (final match in regex.allMatches(text)) {
-      if (match.group(1) != null) {
-        // Bold
-        spans.add(
-          TextSpan(
-            text: match.group(1),
-            style: style.copyWith(fontWeight: FontWeight.bold),
-          ),
-        );
-      } else if (match.group(2) != null) {
-        // Italic
-        spans.add(
-          TextSpan(
-            text: match.group(2),
-            style: style.copyWith(fontStyle: FontStyle.italic),
-          ),
-        );
-      } else {
-        spans.add(TextSpan(text: match.group(3), style: style));
-      }
-    }
-
-    // Append a blinking cursor when streaming.
-    if (isStreaming) {
-      spans.add(
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: _BlinkingCursor(color: style.color ?? Colors.white),
-        ),
-      );
-    }
-
-    return Text.rich(TextSpan(children: spans));
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Animated indicators
 // ---------------------------------------------------------------------------
-
-class _BlinkingCursor extends StatefulWidget {
-  const _BlinkingCursor({required this.color});
-
-  final Color color;
-
-  @override
-  State<_BlinkingCursor> createState() => _BlinkingCursorState();
-}
-
-class _BlinkingCursorState extends State<_BlinkingCursor>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _controller,
-      child: Container(
-        width: 2,
-        height: 16,
-        margin: const EdgeInsets.only(left: 2),
-        color: widget.color,
-      ),
-    );
-  }
-}
 
 /// Three-dot typing indicator shown while the assistant is generating.
 class _TypingIndicator extends StatefulWidget {
@@ -239,8 +136,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
           mainAxisSize: MainAxisSize.min,
           children: List.generate(3, (i) {
             final delay = i * 0.2;
-            final value =
-                ((_controller.value - delay) % 1.0).clamp(0.0, 1.0);
+            final value = ((_controller.value - delay) % 1.0).clamp(0.0, 1.0);
             final opacity = (1 - (value - 0.5).abs() * 2).clamp(0.3, 1.0);
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),

@@ -1,38 +1,149 @@
-import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
-
-enum LlmProviderType { anthropic, openai, google, mistral, openRouter, groq, ollama }
+enum LlmProviderType {
+  anthropic,
+  openai,
+  google,
+  mistral,
+  openRouter,
+  groq,
+  ollama,
+}
 
 class LlmProviderConfig {
   const LlmProviderConfig({
     required this.type,
     required this.displayName,
     required this.apiKeyStorageKey,
-    this.baseUrl,
-    this.apiKeyUrl,
     required this.defaultModel,
     required this.availableModels,
+    this.apiKeyUrl,
     this.requiresApiKey = true,
   });
 
   final LlmProviderType type;
   final String displayName;
   final String apiKeyStorageKey;
-  final String? baseUrl;
   final String? apiKeyUrl;
   final String defaultModel;
+
+  /// Suggestions only. The settings page can also fetch the live list or take
+  /// a typed model ID, so the app keeps working when providers ship new models.
   final List<String> availableModels;
   final bool requiresApiKey;
 }
 
-abstract class LlmProvider {
-  LlmProviderConfig get config;
+/// A tool the model may call. [schema] is a JSON Schema object.
+class LlmTool {
+  const LlmTool({
+    required this.name,
+    required this.description,
+    required this.schema,
+  });
 
-  Stream<String> sendMessage(
-    List<ChatMessage> history,
-    List<Map<String, dynamic>> tools,
-    String model,
-    int maxTokens,
-  );
+  final String name;
+  final String description;
+  final Map<String, dynamic> schema;
+}
+
+class LlmToolCall {
+  const LlmToolCall({
+    required this.id,
+    required this.name,
+    required this.arguments,
+  });
+
+  final String id;
+  final String name;
+  final Map<String, dynamic> arguments;
+}
+
+class LlmToolResult {
+  const LlmToolResult({
+    required this.callId,
+    required this.name,
+    required this.content,
+    this.isError = false,
+  });
+
+  final String callId;
+  final String name;
+  final String content;
+  final bool isError;
+}
+
+/// Provider-neutral conversation history.
+sealed class LlmTurn {
+  const LlmTurn();
+}
+
+class UserTurn extends LlmTurn {
+  const UserTurn(this.text);
+  final String text;
+}
+
+class AssistantTurn extends LlmTurn {
+  const AssistantTurn({this.text = '', this.toolCalls = const [], this.raw});
+
+  final String text;
+  final List<LlmToolCall> toolCalls;
+
+  /// The provider's own representation of this turn (thinking blocks, thought
+  /// signatures, reasoning items). Replayed verbatim inside a tool loop. Only
+  /// set by the provider that produced it; rebuilt history leaves it null.
+  final Object? raw;
+}
+
+class ToolResultsTurn extends LlmTurn {
+  const ToolResultsTurn(this.results);
+  final List<LlmToolResult> results;
+}
+
+class LlmRequest {
+  const LlmRequest({
+    required this.model,
+    required this.system,
+    required this.history,
+    this.tools = const [],
+    this.maxTokens = 16000,
+  });
+
+  final String model;
+  final String system;
+  final List<LlmTurn> history;
+  final List<LlmTool> tools;
+  final int maxTokens;
+}
+
+sealed class LlmEvent {
+  const LlmEvent();
+}
+
+class LlmTextDelta extends LlmEvent {
+  const LlmTextDelta(this.text);
+  final String text;
+}
+
+/// Always the last event of a successful stream.
+class LlmCompleted extends LlmEvent {
+  const LlmCompleted(this.turn, {this.truncated = false});
+  final AssistantTurn turn;
+  final bool truncated;
+}
+
+class LlmException implements Exception {
+  const LlmException(this.message, {this.statusCode});
+
+  final String message;
+  final int? statusCode;
+
+  @override
+  String toString() => message;
+}
+
+abstract interface class LlmProvider {
+  Stream<LlmEvent> stream(LlmRequest request);
+
+  /// Model IDs the account can use, newest or alphabetical as the API returns.
+  Future<List<String>> listModels();
 }
 
 /// Static registry of all provider configs.
@@ -42,11 +153,12 @@ const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
     displayName: 'Anthropic',
     apiKeyStorageKey: 'claude_api_key',
     apiKeyUrl: 'https://console.anthropic.com/settings/keys',
-    defaultModel: 'claude-sonnet-4-6-20250627',
+    defaultModel: 'claude-sonnet-5-6',
     availableModels: [
-      'claude-opus-4-6-20250627',
-      'claude-sonnet-4-6-20250627',
-      'claude-haiku-4-5-20251001',
+      'claude-sonnet-5-6',
+      'claude-opus-5-6',
+      'claude-haiku-5-5',
+      'claude-fable-5-2',
     ],
   ),
   LlmProviderType.openai: LlmProviderConfig(
@@ -54,16 +166,12 @@ const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
     displayName: 'OpenAI',
     apiKeyStorageKey: 'openai_api_key',
     apiKeyUrl: 'https://platform.openai.com/api-keys',
-    defaultModel: 'gpt-4o',
+    defaultModel: 'gpt-6.2-sol',
     availableModels: [
-      'gpt-4o',
-      'gpt-4o-mini',
-      'gpt-4.1',
-      'gpt-4.1-mini',
-      'gpt-4.1-nano',
-      'o4-mini',
-      'o3',
-      'o3-mini',
+      'gpt-6.2-sol',
+      'gpt-6.3-astra',
+      'gpt-6.1-terra',
+      'gpt-6-luna',
     ],
   ),
   LlmProviderType.google: LlmProviderConfig(
@@ -71,11 +179,12 @@ const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
     displayName: 'Google Gemini',
     apiKeyStorageKey: 'google_api_key',
     apiKeyUrl: 'https://aistudio.google.com/apikey',
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-helium',
     availableModels: [
-      'gemini-2.5-pro',
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
+      'gemini-helium',
+      'gemini-4-neon',
+      'gemini-4-carbon',
+      'gemini-3.5-flash-lite',
     ],
   ),
   LlmProviderType.mistral: LlmProviderConfig(
@@ -88,7 +197,6 @@ const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
       'mistral-large-latest',
       'mistral-medium-latest',
       'mistral-small-latest',
-      'codestral-latest',
     ],
   ),
   LlmProviderType.openRouter: LlmProviderConfig(
@@ -96,42 +204,28 @@ const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
     displayName: 'OpenRouter',
     apiKeyStorageKey: 'openrouter_api_key',
     apiKeyUrl: 'https://openrouter.ai/keys',
-    defaultModel: 'anthropic/claude-sonnet-4',
+    defaultModel: 'anthropic/claude-sonnet-5.6',
     availableModels: [
-      'anthropic/claude-sonnet-4',
-      'openai/gpt-4o',
-      'google/gemini-2.5-pro',
-      'meta-llama/llama-4-maverick',
-      'deepseek/deepseek-r1',
+      'anthropic/claude-sonnet-5.6',
+      'openai/gpt-6.2-sol',
+      'google/gemini-helium',
+      'deepseek/deepseek-v4.1-flash',
     ],
   ),
   LlmProviderType.groq: LlmProviderConfig(
     type: LlmProviderType.groq,
-    displayName: 'Groq (Free)',
+    displayName: 'Groq',
     apiKeyStorageKey: 'groq_api_key',
     apiKeyUrl: 'https://console.groq.com/keys',
-    defaultModel: 'llama-3.3-70b-versatile',
-    availableModels: [
-      'llama-3.3-70b-versatile',
-      'llama-3.1-8b-instant',
-      'mixtral-8x7b-32768',
-      'gemma2-9b-it',
-      'qwen-qwq-32b',
-    ],
+    defaultModel: 'openai/gpt-oss-120b',
+    availableModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
   ),
   LlmProviderType.ollama: LlmProviderConfig(
     type: LlmProviderType.ollama,
     displayName: 'Ollama (Local)',
     apiKeyStorageKey: 'ollama_api_key',
-    baseUrl: 'http://localhost:11434',
     defaultModel: 'llama3.2',
-    availableModels: [
-      'llama3.2',
-      'llama3.1',
-      'mistral',
-      'codellama',
-      'qwen2.5',
-    ],
+    availableModels: ['llama3.2', 'qwen2.5', 'mistral'],
     requiresApiKey: false,
   ),
 };

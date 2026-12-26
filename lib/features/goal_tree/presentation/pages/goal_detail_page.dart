@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:focusflow/app/di/injection.dart';
+import 'package:focusflow/app/theme/app_theme.dart';
 import 'package:focusflow/app/router/app_router.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/goal_tree/presentation/states/goal_tree_state.dart';
 import 'package:focusflow/features/goal_tree/presentation/view_models/goal_tree_view_model.dart';
 import 'package:focusflow/features/goal_tree/presentation/widgets/tree_view.dart';
@@ -16,92 +18,94 @@ class GoalDetailPage extends ConsumerWidget {
 
   final String goalId;
 
-  static const _bg = Color(0xFF0A0A14);
-  static const _surface = Color(0xFF1A1A2E);
-  static const _doneGlow = Color(0xFF00E676);
-  static const _activeGlow = Color(0xFFFFAB40);
+  static const _bg = Color(0xFF0B0D12);
+  static const _surface = Color(0xFF171B28);
+  static const _doneGlow = Color(0xFF3DD68C);
+  static const _activeGlow = Color(0xFFFFB454);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(goalDetailViewmodelProvider(goalId));
     final theme = Theme.of(context);
 
-    return Scaffold(
-      backgroundColor: _bg,
-      appBar: AppBar(
+    return Theme(
+      data: AppTheme.dark,
+      child: Scaffold(
         backgroundColor: _bg,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: Colors.white.withValues(alpha: 0.9),
-        title: switch (state) {
-          GoalDetailLoaded(:final goal) => Text(
-              goal.task.title,
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: Colors.white.withValues(alpha: 0.9),
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
+        appBar: AppBar(
+          backgroundColor: _bg,
+          surfaceTintColor: Colors.transparent,
+          foregroundColor: Colors.white.withValues(alpha: 0.9),
+          title: switch (state) {
+            GoalDetailLoaded(:final goal) => Text(
+                goal.task.title,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            _ => Text(context.l10n.goal),
+          },
+          actions: [
+            if (state is GoalDetailLoaded)
+              IconButton(
+                icon: Icon(
+                  Icons.refresh_rounded,
+                  color: Colors.white.withValues(alpha: 0.5),
+                ),
+                onPressed: () => ref
+                    .read(goalDetailViewmodelProvider(goalId).notifier)
+                    .refresh(),
+              ),
+          ],
+        ),
+        body: switch (state) {
+          GoalDetailInitial() || GoalDetailLoading() => const Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF8B7CFF),
+                strokeWidth: 2,
               ),
             ),
-          _ => const Text('Goal'),
-        },
-        actions: [
-          if (state is GoalDetailLoaded)
-            IconButton(
-              icon: Icon(
-                Icons.refresh_rounded,
-                color: Colors.white.withValues(alpha: 0.5),
+          GoalDetailError(:final message) => Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.error_outline,
+                      size: 48, color: Colors.red.shade300),
+                  const SizedBox(height: 16),
+                  Text(
+                    message,
+                    style:
+                        TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                  ),
+                ],
               ),
-              onPressed: () => ref
-                  .read(goalDetailViewmodelProvider(goalId).notifier)
-                  .refresh(),
             ),
-        ],
-      ),
-      body: switch (state) {
-        GoalDetailInitial() || GoalDetailLoading() => const Center(
-            child: CircularProgressIndicator(
-              color: Color(0xFF6750A4),
-              strokeWidth: 2,
-            ),
-          ),
-        GoalDetailError(:final message) => Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          GoalDetailLoaded(:final goal) => Column(
               children: [
-                Icon(Icons.error_outline,
-                    size: 48, color: Colors.red.shade300),
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+                // Progress header
+                _ProgressHeader(
+                  progress: goal.progress,
+                  completed: goal.completedTasks,
+                  total: goal.totalTasks,
+                  onAddTask: () => _showAddTaskDialog(context, ref, goalId),
+                ),
+                // Tree view
+                Expanded(
+                  child: GoalTreeView(
+                    root: goal,
+                    onNodeTap: (task) => _showTaskActions(context, ref, task),
+                  ),
                 ),
               ],
             ),
-          ),
-        GoalDetailLoaded(:final goal) => Column(
-            children: [
-              // Progress header
-              _ProgressHeader(
-                progress: goal.progress,
-                completed: goal.completedTasks,
-                total: goal.totalTasks,
-                onAddTask: () => _showAddTaskDialog(context, ref, goalId),
-              ),
-              // Tree view
-              Expanded(
-                child: GoalTreeView(
-                  root: goal,
-                  onNodeTap: (task) =>
-                      _showTaskActions(context, ref, task),
-                ),
-              ),
-            ],
-          ),
-      },
+        },
+      ),
     );
   }
 
-  void _showTaskActions(
-      BuildContext context, WidgetRef ref, TaskEntity task) {
+  void _showTaskActions(BuildContext context, WidgetRef ref, TaskEntity task) {
     final isDone = task.status == TaskStatus.done;
 
     showModalBottomSheet<void>(
@@ -170,7 +174,7 @@ class GoalDetailPage extends ConsumerWidget {
                 _SheetAction(
                   icon: Icons.check_circle_rounded,
                   iconColor: _doneGlow,
-                  label: 'Mark as Done',
+                  label: context.l10n.markDone,
                   onTap: () async {
                     Navigator.pop(ctx);
                     final repo = getIt<TaskRepository>();
@@ -179,8 +183,7 @@ class GoalDetailPage extends ConsumerWidget {
                       updatedAt: DateTime.now(),
                     ));
                     ref
-                        .read(
-                            goalDetailViewmodelProvider(goalId).notifier)
+                        .read(goalDetailViewmodelProvider(goalId).notifier)
                         .refresh();
                   },
                 ),
@@ -188,7 +191,7 @@ class GoalDetailPage extends ConsumerWidget {
                 _SheetAction(
                   icon: Icons.undo_rounded,
                   iconColor: _activeGlow,
-                  label: 'Reopen Task',
+                  label: context.l10n.reopenTask,
                   onTap: () async {
                     Navigator.pop(ctx);
                     final repo = getIt<TaskRepository>();
@@ -197,15 +200,14 @@ class GoalDetailPage extends ConsumerWidget {
                       updatedAt: DateTime.now(),
                     ));
                     ref
-                        .read(
-                            goalDetailViewmodelProvider(goalId).notifier)
+                        .read(goalDetailViewmodelProvider(goalId).notifier)
                         .refresh();
                   },
                 ),
               _SheetAction(
                 icon: Icons.add_task_rounded,
-                iconColor: const Color(0xFF6750A4),
-                label: 'Add Sub-task',
+                iconColor: const Color(0xFF8B7CFF),
+                label: context.l10n.addSubtask,
                 onTap: () {
                   Navigator.pop(ctx);
                   _showAddTaskDialog(context, ref, task.id);
@@ -214,7 +216,7 @@ class GoalDetailPage extends ConsumerWidget {
               _SheetAction(
                 icon: Icons.edit_rounded,
                 iconColor: Colors.white.withValues(alpha: 0.5),
-                label: 'Edit in Tasks',
+                label: context.l10n.editInTasks,
                 onTap: () {
                   Navigator.pop(ctx);
                   context.push(
@@ -229,7 +231,9 @@ class GoalDetailPage extends ConsumerWidget {
               _SheetAction(
                 icon: Icons.delete_outline_rounded,
                 iconColor: Colors.red.shade300,
-                label: task.isGoal ? 'Delete Goal' : 'Remove Task',
+                label: task.isGoal
+                    ? context.l10n.deleteGoal
+                    : context.l10n.removeTask,
                 onTap: () {
                   Navigator.pop(ctx);
                   _confirmDelete(context, ref, task);
@@ -247,6 +251,8 @@ class GoalDetailPage extends ConsumerWidget {
       BuildContext context, WidgetRef ref, TaskEntity task) async {
     final hasChildren = await _countChildren(task.id) > 0;
     final isGoal = task.isGoal;
+    if (!context.mounted) return;
+    final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
@@ -260,7 +266,8 @@ class GoalDetailPage extends ConsumerWidget {
             ),
           ),
           title: Text(
-            isGoal ? 'DELETE GOAL?' : 'REMOVE TASK?',
+            (isGoal ? l10n.deleteGoalTitle : l10n.removeTaskTitle)
+                .toUpperCase(),
             style: TextStyle(
               color: Colors.red.shade300,
               fontWeight: FontWeight.w800,
@@ -270,8 +277,8 @@ class GoalDetailPage extends ConsumerWidget {
           ),
           content: Text(
             hasChildren
-                ? '"${task.title}" and all its sub-tasks will be permanently deleted.'
-                : '"${task.title}" will be permanently deleted.',
+                ? l10n.deleteWithSubtasksMessage(task.title)
+                : l10n.deleteForeverMessage(task.title),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 14,
@@ -283,7 +290,7 @@ class GoalDetailPage extends ConsumerWidget {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white.withValues(alpha: 0.5),
               ),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
@@ -293,7 +300,7 @@ class GoalDetailPage extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: Text(isGoal ? 'Delete Goal' : 'Remove'),
+              child: Text(isGoal ? l10n.deleteGoal : l10n.remove),
             ),
           ],
         );
@@ -334,7 +341,7 @@ class GoalDetailPage extends ConsumerWidget {
             ),
           ),
           title: Text(
-            'ADD TASK',
+            context.l10n.addTask.toUpperCase(),
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.9),
               fontWeight: FontWeight.w800,
@@ -346,7 +353,7 @@ class GoalDetailPage extends ConsumerWidget {
             controller: titleController,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Task name',
+              labelText: context.l10n.taskName,
               labelStyle: TextStyle(
                 color: Colors.white.withValues(alpha: 0.4),
                 fontSize: 13,
@@ -368,7 +375,7 @@ class GoalDetailPage extends ConsumerWidget {
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: const BorderSide(
-                  color: Color(0xFF6750A4),
+                  color: Color(0xFF8B7CFF),
                 ),
               ),
             ),
@@ -381,17 +388,17 @@ class GoalDetailPage extends ConsumerWidget {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white.withValues(alpha: 0.5),
               ),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF6750A4),
+                backgroundColor: const Color(0xFF8B7CFF),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
-              child: const Text('Add'),
+              child: Text(context.l10n.add),
             ),
           ],
         );
@@ -437,13 +444,13 @@ class _ProgressHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDone = progress >= 1.0;
-    final accent = isDone ? const Color(0xFF00E676) : const Color(0xFFFFAB40);
+    final accent = isDone ? const Color(0xFF3DD68C) : const Color(0xFFFFB454);
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF12121E),
+        color: const Color(0xFF13161F),
         border: Border(
           bottom: BorderSide(
             color: Colors.white.withValues(alpha: 0.05),
@@ -484,7 +491,7 @@ class _ProgressHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$completed of $total completed',
+                  context.l10n.completedOf(completed, total),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 13,
@@ -513,7 +520,7 @@ class _ProgressHeader extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: onAddTask,
               icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Task'),
+              label: Text(context.l10n.task),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Colors.white.withValues(alpha: 0.6),
                 side: BorderSide(

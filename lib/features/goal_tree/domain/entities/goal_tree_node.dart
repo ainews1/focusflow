@@ -19,8 +19,7 @@ class GoalTreeNode {
   }
 
   /// Total number of tasks in this subtree (including this node).
-  int get totalTasks =>
-      1 + children.fold(0, (sum, c) => sum + c.totalTasks);
+  int get totalTasks => 1 + children.fold(0, (sum, c) => sum + c.totalTasks);
 
   /// Number of completed tasks in this subtree (including this node).
   int get completedTasks =>

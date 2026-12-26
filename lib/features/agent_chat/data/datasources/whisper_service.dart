@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'package:focusflow/core/error/failures.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 
 /// Builds a [MultipartFile] from a file path.
 typedef MultipartFileBuilder = Future<MultipartFile> Function(String filePath);
@@ -42,11 +43,7 @@ class WhisperService {
   Future<String> transcribe(String filePath, {String? language}) async {
     final apiKey = await _secureStorage.read(key: _apiKeyStorageKey);
     if (apiKey == null || apiKey.isEmpty) {
-      throw const Failure.whisperTranscription(
-        message:
-            'Add your free Groq API key in Chat Settings to use voice input. '
-            'Get one at console.groq.com/keys',
-      );
+      throw Failure.whisperTranscription(message: currentL10n.errVoiceNoKey);
     }
 
     try {
@@ -55,7 +52,8 @@ class WhisperService {
       final formData = FormData.fromMap({
         'file': multipartFile,
         'model': 'whisper-large-v3-turbo',
-        if (language != null) 'language': language,
+        // Whisper only knows Norwegian as `no`.
+        if (language != null) 'language': language == 'nb' ? 'no' : language,
       });
 
       final response = await _dio.post<Map<String, dynamic>>(
@@ -69,8 +67,8 @@ class WhisperService {
 
       final text = (response.data?['text'] as String?)?.trim() ?? '';
       if (text.isEmpty) {
-        throw const Failure.whisperTranscription(
-          message: 'No speech detected. Try again.',
+        throw Failure.whisperTranscription(
+          message: currentL10n.errNoSpeech,
         );
       }
 
@@ -80,12 +78,12 @@ class WhisperService {
     } on DioException catch (e) {
       throw Failure.whisperTranscription(
         message: e.response?.statusCode == 401
-            ? 'Invalid Groq API key. Check Chat Settings.'
-            : 'Transcription failed. Check your connection.',
+            ? currentL10n.errVoiceKey
+            : currentL10n.errTranscription,
       );
     } catch (e) {
       throw Failure.whisperTranscription(
-        message: 'Transcription failed: ${e.toString()}',
+        message: currentL10n.transcriptionError('$e'),
       );
     }
   }

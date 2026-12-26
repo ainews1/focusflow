@@ -18,12 +18,11 @@ void main() {
     });
 
     testWidgets('calls onTextReceived callback', (tester) async {
-      String? received;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: VoiceInputButton(
-              onTextReceived: (text) => received = text,
+              onTextReceived: (_) {},
             ),
           ),
         ),

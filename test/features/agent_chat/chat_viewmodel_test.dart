@@ -306,11 +306,9 @@ void main() {
         // Verify error state with the user message preserved.
         expect(c.read(chatViewmodelProvider), isA<ChatError>());
 
-        // Setup the retry call - sendMessage('Hello') will be called again
-        // by retry(), which internally cancels the old subscription first.
+        // Retry continues the conversation instead of sending it again.
         final retryController = StreamController<ChatMessage>();
-        when(() => mockRepo.sendMessage('Hello'))
-            .thenAnswer((_) => retryController.stream);
+        when(() => mockRepo.retry()).thenAnswer((_) => retryController.stream);
 
         unawaited(notifier.retry());
         await Future<void>.delayed(Duration.zero);
@@ -322,10 +320,13 @@ void main() {
         await Future<void>.delayed(Duration.zero);
 
         final state = c.read(chatViewmodelProvider) as ChatLoaded;
-        expect(state.messages.any((m) => m.content == 'Retried response'),
-            isTrue);
+        expect(
+          state.messages.map((m) => m.content),
+          ['Hello', 'Retried response'],
+        );
 
-        verify(() => mockRepo.sendMessage('Hello')).called(2);
+        verify(() => mockRepo.sendMessage('Hello')).called(1);
+        verify(() => mockRepo.retry()).called(1);
       });
 
       test('does nothing when no messages exist', () async {

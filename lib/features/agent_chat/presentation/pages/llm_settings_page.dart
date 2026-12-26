@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
 import 'package:focusflow/app/di/injection.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
+import 'package:focusflow/features/agent_chat/data/datasources/agent_memory.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/chat_api_service.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/providers/llm_provider.dart';
+import 'package:focusflow/shared/widgets/content_width.dart';
 
-/// Full-screen settings page for selecting the LLM provider, model, and
-/// managing API keys.
+/// Provider, model, API keys and what the agent remembers.
 class LlmSettingsPage extends StatefulWidget {
   const LlmSettingsPage({super.key});
 
@@ -19,12 +18,10 @@ class LlmSettingsPage extends StatefulWidget {
 
 class _LlmSettingsPageState extends State<LlmSettingsPage> {
   late final ChatApiService _service = getIt<ChatApiService>();
-  late final FlutterSecureStorage _secureStorage =
-      getIt<FlutterSecureStorage>();
-  late LlmProviderType _selectedProvider = _service.selectedProviderType;
-  late String _selectedModel = _service.selectedModel;
+  late final AgentMemory _memory = getIt<AgentMemory>();
   final Map<LlmProviderType, bool> _hasKey = {};
-  bool _hasGroqKey = false;
+  List<String>? _fetchedModels;
+  bool _loadingModels = false;
 
   @override
   void initState() {
@@ -36,390 +33,258 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
     for (final type in LlmProviderType.values) {
       _hasKey[type] = await _service.hasApiKey(type);
     }
-    final groqKey = await _secureStorage.read(key: 'groq_api_key');
-    _hasGroqKey = groqKey != null && groqKey.isNotEmpty;
     if (mounted) setState(() {});
   }
 
+  void _snack(String text) => ScaffoldMessenger.of(context)
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
   Future<void> _selectProvider(LlmProviderType type) async {
     await _service.setProvider(type);
-    setState(() {
-      _selectedProvider = type;
-      _selectedModel = llmProviderConfigs[type]!.defaultModel;
-    });
+    if (mounted) setState(() => _fetchedModels = null);
   }
 
   Future<void> _selectModel(String model) async {
     await _service.setModel(model);
-    setState(() => _selectedModel = model);
+    if (mounted) setState(() {});
   }
 
-  Future<void> _showApiKeyDialog(LlmProviderType type) async {
-    final config = llmProviderConfigs[type]!;
-    final controller = TextEditingController();
-    final existingKey = await _service.getApiKey(type);
-    if (existingKey != null && existingKey.isNotEmpty) {
-      controller.text = existingKey;
+  Future<void> _fetchModels() async {
+    setState(() => _loadingModels = true);
+    final provider = _service.selectedProviderType;
+    try {
+      final models = await _service.listModels();
+      if (!mounted || provider != _service.selectedProviderType) return;
+      setState(() => _fetchedModels = models);
+      if (models.isEmpty) _snack(context.l10n.noModels);
+    } on LlmException catch (e) {
+      if (mounted) _snack(e.message);
+    } catch (e) {
+      if (mounted) _snack(context.l10n.loadModelsFailed('$e'));
+    } finally {
+      if (mounted) setState(() => _loadingModels = false);
     }
+  }
 
-    if (!mounted) return;
-
-    final result = await showDialog<String>(
+  Future<String?> _ask({
+    required String title,
+    required String label,
+    bool secret = false,
+    String? link,
+    bool canRemove = false,
+  }) {
+    var value = '';
+    return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('${config.displayName} API Key'),
+        title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Enter your ${config.displayName} API key.'),
-            if (config.apiKeyUrl != null) ...[
-              const Gap(8),
-              GestureDetector(
-                onTap: () => launchUrl(Uri.parse(config.apiKeyUrl!)),
-                child: Text(
-                  'Get your API key from ${config.displayName} →',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    decoration: TextDecoration.underline,
-                    decorationColor: Theme.of(context).colorScheme.primary,
-                  ),
-                ),
+            if (link != null)
+              TextButton.icon(
+                onPressed: () => launchUrl(Uri.parse(link)),
+                icon: const Icon(Icons.open_in_new, size: 16),
+                label: Text(context.l10n.getKey),
               ),
-            ],
-            const Gap(16),
             TextField(
-              controller: controller,
-              obscureText: true,
-              decoration: InputDecoration(
-                hintText: _hintForProvider(type),
-                labelText: 'API Key',
-              ),
+              autofocus: true,
+              obscureText: secret,
+              decoration: InputDecoration(labelText: label),
+              onChanged: (text) => value = text.trim(),
+              onSubmitted: (_) => Navigator.pop(context, value),
             ),
           ],
         ),
         actions: [
+          if (canRemove)
+            TextButton(
+              onPressed: () => Navigator.pop(context, ''),
+              child: Text(
+                context.l10n.removeKey,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              await _service.saveApiKey(type, '');
-              if (context.mounted) Navigator.pop(context, '');
-            },
-            child: Text(
-              'Remove',
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
+            // An empty field means "no change", not "delete".
+            onPressed: () =>
+                Navigator.pop(context, value.isEmpty ? null : value),
+            child: Text(context.l10n.save),
           ),
         ],
       ),
     );
-
-    controller.dispose();
-
-    if (result != null) {
-      if (result.isNotEmpty) {
-        await _service.saveApiKey(type, result);
-      }
-      _hasKey[type] = result.isNotEmpty;
-      if (mounted) setState(() {});
-    }
   }
 
-  String _hintForProvider(LlmProviderType type) {
-    return switch (type) {
-      LlmProviderType.anthropic => 'sk-ant-...',
-      LlmProviderType.openai => 'sk-...',
-      LlmProviderType.google => 'AIza...',
-      LlmProviderType.mistral => 'API key',
-      LlmProviderType.openRouter => 'sk-or-...',
-      LlmProviderType.groq => 'gsk_...',
-      LlmProviderType.ollama => 'Not required',
-    };
+  Future<void> _editKey(LlmProviderType type) async {
+    final config = llmProviderConfigs[type]!;
+    final result = await _ask(
+      title: context.l10n.providerApiKey(config.displayName),
+      label: (_hasKey[type] ?? false)
+          ? context.l10n.replaceKey
+          : context.l10n.apiKey,
+      secret: true,
+      link: config.apiKeyUrl,
+      canRemove: _hasKey[type] ?? false,
+    );
+    if (result == null) return;
+    await _service.saveApiKey(type, result);
+    await _loadKeyStatus();
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final scheme = theme.colorScheme;
+    final selected = _service.selectedProviderType;
+    final model = _service.selectedModel;
+    final models =
+        _fetchedModels ?? llmProviderConfigs[selected]!.availableModels;
+    final facts = _memory.facts;
+
+    Widget heading(String text) => Padding(
+          padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
+          child: Text(text, style: theme.textTheme.titleSmall),
+        );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('LLM Settings')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Provider selection
-          Text('Provider', style: theme.textTheme.titleMedium),
-          const Gap(8),
-          ...LlmProviderType.values.map((type) {
-            final config = llmProviderConfigs[type]!;
-            final isSelected = type == _selectedProvider;
-            final hasKey = _hasKey[type] ?? false;
-            final needsKey = config.requiresApiKey;
-
-            return Card(
-              elevation: isSelected ? 2 : 0,
-              color: isSelected
-                  ? colorScheme.primaryContainer
-                  : colorScheme.surfaceContainerHighest,
-              child: ListTile(
-                leading: Icon(
-                  _iconForProvider(type),
-                  color: isSelected
-                      ? colorScheme.primary
-                      : colorScheme.onSurfaceVariant,
-                ),
-                title: Text(config.displayName),
-                subtitle: Text(
-                  needsKey
-                      ? (hasKey ? 'API key configured' : 'No API key')
-                      : 'No key needed',
-                  style: TextStyle(
-                    color: needsKey && !hasKey
-                        ? colorScheme.error
-                        : colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (needsKey)
-                      IconButton(
-                        icon: Icon(
-                          hasKey ? Icons.key : Icons.key_off,
-                          size: 20,
-                        ),
-                        onPressed: () => _showApiKeyDialog(type),
-                        tooltip: 'Manage API key',
-                      ),
-                    if (isSelected)
-                      Icon(Icons.check_circle, color: colorScheme.primary),
-                  ],
-                ),
-                onTap: () => _selectProvider(type),
-              ),
-            );
-          }),
-
-          const Gap(24),
-
-          // Model selection
-          Text('Model', style: theme.textTheme.titleMedium),
-          const Gap(8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: llmProviderConfigs[_selectedProvider]!
-                .availableModels
-                .map((model) {
-              final isSelected = model == _selectedModel;
-              return ChoiceChip(
-                label: Text(model),
-                selected: isSelected,
-                onSelected: (_) => _selectModel(model),
-              );
-            }).toList(),
-          ),
-
-          const Gap(24),
-
-          // Current config summary
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+      appBar: AppBar(title: Text(context.l10n.aiSettings)),
+      body: ContentWidth(
+        maxWidth: 640,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+          children: [
+            heading(context.l10n.provider),
+            Card(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Current Configuration',
-                      style: theme.textTheme.titleSmall),
-                  const Gap(8),
-                  _ConfigRow(
-                    label: 'Provider',
-                    value:
-                        llmProviderConfigs[_selectedProvider]!.displayName,
-                  ),
-                  _ConfigRow(label: 'Model', value: _selectedModel),
-                  _ConfigRow(
-                    label: 'API Key',
-                    value: (_hasKey[_selectedProvider] ?? false)
-                        ? 'Configured'
-                        : (llmProviderConfigs[_selectedProvider]!
-                                .requiresApiKey
-                            ? 'Missing'
-                            : 'Not required'),
-                  ),
+                  for (final type in LlmProviderType.values)
+                    ListTile(
+                      selected: type == selected,
+                      leading: Icon(
+                        type == selected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_off,
+                      ),
+                      title: Text(llmProviderConfigs[type]!.displayName),
+                      subtitle: Text(
+                        !llmProviderConfigs[type]!.requiresApiKey
+                            ? context.l10n.runsLocally
+                            : (_hasKey[type] ?? false)
+                                ? context.l10n.keySaved
+                                : context.l10n.noKeyYet,
+                      ),
+                      trailing: llmProviderConfigs[type]!.requiresApiKey
+                          ? IconButton(
+                              icon: Icon(
+                                (_hasKey[type] ?? false)
+                                    ? Icons.key
+                                    : Icons.add,
+                              ),
+                              tooltip: context.l10n.apiKey,
+                              onPressed: () => _editKey(type),
+                            )
+                          : null,
+                      onTap: () => _selectProvider(type),
+                    ),
                 ],
               ),
             ),
-          ),
-
-          const Gap(24),
-
-          // Voice input (Groq Whisper)
-          Text('Voice Input', style: theme.textTheme.titleMedium),
-          const Gap(8),
-          Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.mic,
-                color: _hasGroqKey
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
-              title: const Text('Groq Whisper (Free)'),
-              subtitle: Text(
-                _hasGroqKey
-                    ? 'API key configured — voice input enabled'
-                    : 'Add a free Groq API key to enable voice input',
-                style: TextStyle(
-                  color: _hasGroqKey
-                      ? colorScheme.onSurfaceVariant
-                      : colorScheme.error,
+            heading(context.l10n.model),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final id in {model, ...models})
+                  ChoiceChip(
+                    label: Text(id),
+                    selected: id == model,
+                    onSelected: (_) => _selectModel(id),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: _loadingModels ? null : _fetchModels,
+                  icon: _loadingModels
+                      ? const SizedBox.square(
+                          dimension: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.refresh, size: 18),
+                  label: Text(context.l10n.loadModels),
                 ),
-              ),
-              trailing: IconButton(
-                icon: Icon(
-                  _hasGroqKey ? Icons.key : Icons.key_off,
-                  size: 20,
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final id = await _ask(
+                      title: context.l10n.customModel,
+                      label: context.l10n.modelId,
+                    );
+                    if (id != null && id.isNotEmpty) await _selectModel(id);
+                  },
+                  icon: const Icon(Icons.edit, size: 18),
+                  label: Text(context.l10n.typeModelId),
                 ),
-                onPressed: _showGroqKeyDialog,
-                tooltip: 'Manage Groq API key',
+              ],
+            ),
+            heading(context.l10n.memory),
+            Card(
+              child: facts.isEmpty
+                  ? ListTile(
+                      leading: const Icon(Icons.bookmark_border),
+                      title: Text(context.l10n.memoryEmpty),
+                      subtitle: Text(context.l10n.memoryHint),
+                    )
+                  : Column(
+                      children: [
+                        for (final fact in facts)
+                          ListTile(
+                            title: Text(fact.text),
+                            trailing: IconButton(
+                              icon: const Icon(Icons.close),
+                              tooltip: context.l10n.forget,
+                              onPressed: () async {
+                                await _memory.remove(fact.id);
+                                if (mounted) setState(() {});
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+            ),
+            heading(context.l10n.voiceInput),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.mic, color: scheme.primary),
+                title: const Text('Groq Whisper'),
+                subtitle: Text(
+                  (_hasKey[LlmProviderType.groq] ?? false)
+                      ? context.l10n.voiceEnabled
+                      : context.l10n.voiceNeedsKey,
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _editKey(LlmProviderType.groq),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showGroqKeyDialog() async {
-    final controller = TextEditingController();
-    final existingKey =
-        await _secureStorage.read(key: 'groq_api_key');
-    if (existingKey != null && existingKey.isNotEmpty) {
-      controller.text = existingKey;
-    }
-
-    if (!mounted) return;
-
-    final result = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Groq API Key (Free)'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Groq provides free Whisper speech-to-text. '
-              'Get a free API key:',
-            ),
-            const Gap(8),
-            GestureDetector(
-              onTap: () =>
-                  launchUrl(Uri.parse('https://console.groq.com/keys')),
-              child: Text(
-                'console.groq.com/keys →',
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.primary,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Theme.of(context).colorScheme.primary,
-                ),
-              ),
-            ),
-            const Gap(16),
-            TextField(
-              controller: controller,
-              obscureText: true,
-              decoration: const InputDecoration(
-                hintText: 'gsk_...',
-                labelText: 'API Key',
+            const SizedBox(height: 16),
+            Text(
+              context.l10n.privacyNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              await _secureStorage.write(
-                  key: 'groq_api_key', value: '');
-              if (context.mounted) Navigator.pop(context, '');
-            },
-            child: Text(
-              'Remove',
-              style:
-                  TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(context, controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-
-    controller.dispose();
-
-    if (result != null) {
-      if (result.isNotEmpty) {
-        await _secureStorage.write(
-            key: 'groq_api_key', value: result);
-      }
-      _hasGroqKey = result.isNotEmpty;
-      if (mounted) setState(() {});
-    }
-  }
-
-  IconData _iconForProvider(LlmProviderType type) {
-    return switch (type) {
-      LlmProviderType.anthropic => Icons.auto_awesome,
-      LlmProviderType.openai => Icons.psychology,
-      LlmProviderType.google => Icons.cloud,
-      LlmProviderType.mistral => Icons.air,
-      LlmProviderType.openRouter => Icons.route,
-      LlmProviderType.groq => Icons.bolt,
-      LlmProviderType.ollama => Icons.computer,
-    };
-  }
-}
-
-class _ConfigRow extends StatelessWidget {
-  const _ConfigRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-            ),
-          ),
-          Expanded(
-            child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
-          ),
-        ],
       ),
     );
   }

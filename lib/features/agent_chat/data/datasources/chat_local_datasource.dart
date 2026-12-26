@@ -34,6 +34,15 @@ class ChatDao extends DatabaseAccessor<AppDatabase> with _$ChatDaoMixin {
     return into(chatMessagesTable).insert(message);
   }
 
+  /// Insert a message, or replace the one with the same id.
+  Future<void> upsertMessage(ChatMessagesTableCompanion message) async {
+    // Update in place first so the row keeps its position in the conversation.
+    final updated = await (update(chatMessagesTable)
+          ..where((m) => m.id.equals(message.id.value)))
+        .write(message);
+    if (updated == 0) await insertMessage(message);
+  }
+
   /// Get the most recent [limit] messages, ordered oldest-first so they can
   /// be displayed in a chat UI from top to bottom.
   Future<List<ChatMessagesTableData>> getRecentMessages({
@@ -41,7 +50,7 @@ class ChatDao extends DatabaseAccessor<AppDatabase> with _$ChatDaoMixin {
   }) async {
     final rows = await (select(chatMessagesTable)
           ..orderBy([
-            (m) => OrderingTerm.desc(m.createdAt),
+            (m) => OrderingTerm.desc(const CustomExpression<int>('rowid')),
           ])
           ..limit(limit))
         .get();

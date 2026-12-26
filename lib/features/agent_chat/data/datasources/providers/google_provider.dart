@@ -1,236 +1,155 @@
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
+import 'llm_http.dart';
 import 'llm_provider.dart';
 
-const _systemPrompt =
-    'You are FocusFlow, a productivity assistant. You help users manage '
-    'tasks, schedule time blocks, and optimize their focus sessions. You can '
-    'create, update, query tasks, manage the calendar, and control the '
-    'Pomodoro timer. Be concise and action-oriented.';
-
-/// Google Gemini provider using the `streamGenerateContent` API with SSE.
+/// Gemini via `streamGenerateContent`.
 class GoogleProvider implements LlmProvider {
-  GoogleProvider({
-    required Dio dio,
-    required FlutterSecureStorage secureStorage,
-  })  : _dio = dio,
-        _secureStorage = secureStorage;
+  GoogleProvider({required Dio dio, required String apiKey})
+      : _dio = dio,
+        _apiKey = apiKey;
 
   final Dio _dio;
-  final FlutterSecureStorage _secureStorage;
+  final String _apiKey;
 
-  static const _baseUrl =
-      'https://generativelanguage.googleapis.com/v1beta/models';
+  static const _base = 'https://generativelanguage.googleapis.com/v1beta';
 
-  @override
-  LlmProviderConfig get config => llmProviderConfigs[LlmProviderType.google]!;
+  Map<String, String> get _headers => {'x-goog-api-key': _apiKey};
 
-  Future<String> _getApiKey() async {
-    final key = await _secureStorage.read(key: config.apiKeyStorageKey);
-    if (key == null || key.isEmpty) {
-      throw Exception(
-        'Google API key not found. Please add your key in Settings.',
-      );
-    }
-    return key;
-  }
-
-  /// Convert Claude-format tool definitions to Gemini `functionDeclarations`.
-  List<Map<String, dynamic>> _convertTools(
-    List<Map<String, dynamic>> claudeTools,
-  ) {
-    if (claudeTools.isEmpty) return [];
-
-    final declarations = claudeTools.map((tool) {
-      return <String, dynamic>{
-        'name': tool['name'],
-        'description': tool['description'],
-        'parameters': tool['input_schema'],
-      };
-    }).toList();
-
+  static List<Map<String, dynamic>> buildContents(List<LlmTurn> history) {
     return [
-      {
-        'functionDeclarations': declarations,
-      },
+      for (final turn in history)
+        switch (turn) {
+          UserTurn(:final text) => {
+              'role': 'user',
+              'parts': [
+                {'text': text},
+              ],
+            },
+          AssistantTurn(:final text, :final toolCalls, :final raw) => {
+              'role': 'model',
+              'parts': raw ??
+                  [
+                    if (text.isNotEmpty) {'text': text},
+                    for (final c in toolCalls)
+                      {
+                        'functionCall': {'name': c.name, 'args': c.arguments},
+                      },
+                  ],
+            },
+          ToolResultsTurn(:final results) => {
+              'role': 'user',
+              'parts': [
+                for (final r in results)
+                  {
+                    'functionResponse': {
+                      'name': r.name,
+                      'response': {
+                        if (r.isError) 'error': r.content,
+                        if (!r.isError) 'result': r.content,
+                      },
+                    },
+                  },
+              ],
+            },
+        },
     ];
   }
 
-  /// Convert domain [ChatMessage] list into Gemini content format.
-  ///
-  /// Gemini uses "user" and "model" roles (not "assistant").
-  List<Map<String, dynamic>> _buildContents(List<ChatMessage> history) {
-    final contents = <Map<String, dynamic>>[];
-
-    for (final m in history) {
-      if (m.role == ChatRole.system) continue;
-
-      if (m.functionResult != null) {
-        contents.add({
-          'role': 'user',
-          'parts': [
-            {
-              'functionResponse': {
-                'name': m.functionCall?.name ?? m.id,
-                'response': {
-                  'result': m.functionResult,
-                },
-              },
-            },
-          ],
-        });
-      } else if (m.functionCall != null) {
-        contents.add({
-          'role': 'model',
-          'parts': [
-            {
-              'functionCall': {
-                'name': m.functionCall!.name,
-                'args': m.functionCall!.arguments,
-              },
-            },
-          ],
-        });
-      } else {
-        contents.add({
-          'role': m.role == ChatRole.user ? 'user' : 'model',
-          'parts': [
-            {'text': m.content},
-          ],
-        });
-      }
-    }
-
-    return contents;
-  }
-
   @override
-  Stream<String> sendMessage(
-    List<ChatMessage> history,
-    List<Map<String, dynamic>> tools,
-    String model,
-    int maxTokens,
-  ) async* {
-    final apiKey = await _getApiKey();
-    final url =
-        '$_baseUrl/$model:streamGenerateContent?alt=sse&key=$apiKey';
-
-    final body = <String, dynamic>{
-      'contents': _buildContents(history),
-      'systemInstruction': {
-        'parts': [
-          {'text': _systemPrompt},
-        ],
+  Stream<LlmEvent> stream(LlmRequest request) async* {
+    final lines = postLines(
+      _dio,
+      '$_base/models/${request.model}:streamGenerateContent?alt=sse',
+      headers: _headers,
+      body: {
+        'contents': buildContents(request.history),
+        'systemInstruction': {
+          'parts': [
+            {'text': request.system},
+          ],
+        },
+        'generationConfig': {'maxOutputTokens': request.maxTokens},
+        if (request.tools.isNotEmpty)
+          'tools': [
+            {
+              'functionDeclarations': [
+                for (final t in request.tools)
+                  {
+                    'name': t.name,
+                    'description': t.description,
+                    // Gemini rejects an object schema with no properties.
+                    if ((t.schema['properties'] as Map?)?.isNotEmpty ?? false)
+                      'parameters': t.schema,
+                  },
+              ],
+            },
+          ],
       },
-      'generationConfig': {
-        'maxOutputTokens': maxTokens,
-      },
-      if (tools.isNotEmpty) 'tools': _convertTools(tools),
-    };
+    );
 
-    late final Response<ResponseBody> response;
-    try {
-      response = await _dio.post<ResponseBody>(
-        url,
-        data: jsonEncode(body),
-        options: Options(
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'text/event-stream',
-          },
-          responseType: ResponseType.stream,
-          validateStatus: (_) => true,
-        ),
-      );
-    } on DioException catch (e) {
-      throw Exception(e.message ?? 'Connection failed: ${e.type.name}');
-    }
+    final parts = <Map<String, dynamic>>[];
+    final calls = <LlmToolCall>[];
+    final text = StringBuffer();
+    String? finishReason;
+    final stamp = DateTime.now().microsecondsSinceEpoch;
 
-    if (response.statusCode != null && response.statusCode! >= 400) {
-      final errorBytes = <int>[];
-      await for (final chunk in response.data!.stream) {
-        errorBytes.addAll(chunk);
+    await for (final event in sseEvents(lines)) {
+      if (event['error'] case final Map<dynamic, dynamic> error) {
+        throw LlmException('${error['message'] ?? 'Gemini error'}');
       }
-      final errorBody = utf8.decode(errorBytes);
-      try {
-        final errorJson = jsonDecode(errorBody) as Map<String, dynamic>;
-        final errorObj = errorJson['error'] as Map<String, dynamic>?;
-        final msg = errorObj?['message'] as String? ?? errorBody;
-        throw Exception('${response.statusCode}: $msg');
-      } catch (e) {
-        if (e is Exception && e.toString().contains(':')) rethrow;
-        throw Exception('${response.statusCode}: $errorBody');
-      }
-    }
+      final candidates = event['candidates'] as List?;
+      if (candidates == null || candidates.isEmpty) continue;
+      final candidate = candidates.first as Map<String, dynamic>;
+      finishReason = candidate['finishReason'] as String? ?? finishReason;
+      final content = candidate['content'] as Map<String, dynamic>?;
 
-    yield* _parseSseStream(response.data!.stream);
-  }
-
-  /// Parse Gemini SSE stream, yielding text deltas and tool-use markers.
-  Stream<String> _parseSseStream(Stream<List<int>> stream) async* {
-    final buffer = StringBuffer();
-
-    await for (final chunk in stream) {
-      buffer.write(utf8.decode(chunk));
-      final raw = buffer.toString();
-      final lines = raw.split('\n');
-
-      buffer
-        ..clear()
-        ..write(lines.last);
-
-      for (var i = 0; i < lines.length - 1; i++) {
-        final line = lines[i].trim();
-        if (!line.startsWith('data: ')) continue;
-        final data = line.substring(6);
-        if (data == '[DONE]') return;
-
-        try {
-          final event = jsonDecode(data) as Map<String, dynamic>;
-          final candidates = event['candidates'] as List<dynamic>?;
-          if (candidates == null || candidates.isEmpty) continue;
-
-          final candidate = candidates[0] as Map<String, dynamic>;
-          final content = candidate['content'] as Map<String, dynamic>?;
-          if (content == null) continue;
-
-          final parts = content['parts'] as List<dynamic>?;
-          if (parts == null) continue;
-
-          for (final part in parts) {
-            final partMap = part as Map<String, dynamic>;
-
-            // Text content.
-            final text = partMap['text'] as String?;
-            if (text != null) {
-              yield text;
-              continue;
-            }
-
-            // Function call.
-            final functionCall =
-                partMap['functionCall'] as Map<String, dynamic>?;
-            if (functionCall != null) {
-              final name = functionCall['name'] as String? ?? '';
-              final args = functionCall['args'] as Map<String, dynamic>? ??
-                  <String, dynamic>{};
-              final toolJson = jsonEncode({
-                'id': 'gemini_${DateTime.now().millisecondsSinceEpoch}',
-                'name': name,
-                'input': args,
-              });
-              yield '__TOOL_USE__$toolJson';
-            }
-          }
-        } on FormatException {
-          continue;
+      for (final raw in (content?['parts'] as List?) ?? const []) {
+        final part = Map<String, dynamic>.from(raw as Map);
+        parts.add(part);
+        final delta = part['text'] as String?;
+        if (delta != null && part['thought'] != true && delta.isNotEmpty) {
+          text.write(delta);
+          yield LlmTextDelta(delta);
+        }
+        if (part['functionCall'] case final Map<dynamic, dynamic> call) {
+          calls.add(
+            LlmToolCall(
+              id: call['id'] as String? ?? 'gemini_${stamp}_${calls.length}',
+              name: call['name'] as String,
+              arguments: decodeArguments(call['args']),
+            ),
+          );
         }
       }
     }
+
+    if (finishReason == null) {
+      throw const LlmException('The reply was cut off. Please try again.');
+    }
+    if (finishReason != 'STOP' && finishReason != 'MAX_TOKENS') {
+      throw LlmException('Gemini stopped early: $finishReason');
+    }
+
+    yield LlmCompleted(
+      AssistantTurn(text: text.toString(), toolCalls: calls, raw: parts),
+      truncated: finishReason == 'MAX_TOKENS',
+    );
+  }
+
+  @override
+  Future<List<String>> listModels() async {
+    final json = await getJson(
+      _dio,
+      '$_base/models?pageSize=200',
+      headers: _headers,
+    );
+    return [
+      for (final m in json['models'] as List)
+        if (((m as Map)['supportedGenerationMethods'] as List?)
+                ?.contains('generateContent') ??
+            false)
+          (m['name'] as String).replaceFirst('models/', ''),
+    ]..sort();
   }
 }

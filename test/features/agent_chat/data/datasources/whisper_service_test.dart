@@ -70,7 +70,8 @@ void main() {
             options: captureAny(named: 'options'),
           )).captured;
 
-      expect(captured[0], 'https://api.groq.com/openai/v1/audio/transcriptions');
+      expect(
+          captured[0], 'https://api.groq.com/openai/v1/audio/transcriptions');
     });
 
     test('throws WhisperTranscriptionFailure on empty response', () async {
@@ -102,9 +103,9 @@ void main() {
             data: any(named: 'data'),
             options: any(named: 'options'),
           )).thenThrow(DioException(
-            requestOptions: RequestOptions(),
-            type: DioExceptionType.connectionTimeout,
-          ));
+        requestOptions: RequestOptions(),
+        type: DioExceptionType.connectionTimeout,
+      ));
 
       expect(
         () => service.transcribe('/tmp/test.m4a'),

@@ -1,0 +1,20 @@
+import 'package:flutter/material.dart';
+
+/// Keeps content readable on wide desktop windows.
+class ContentWidth extends StatelessWidget {
+  const ContentWidth({required this.child, this.maxWidth = 820, super.key});
+
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
+      ),
+    );
+  }
+}

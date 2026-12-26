@@ -3,17 +3,18 @@ import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 
 /// Contract for the agent chat data layer.
 abstract interface class ChatRepository {
-  /// Send a user [message] and receive a stream of assistant chat messages
-  /// (including intermediate streaming updates and tool-call results).
+  /// Send a user [message]. Emits the user message, streaming assistant text,
+  /// and one message per tool call (updated once the tool has run).
   Stream<ChatMessage> sendMessage(String message);
 
-  /// Execute a parsed [AgentAction] against the appropriate domain
-  /// repositories and return a human-readable result string.
-  ResultFuture<String> executeAction(AgentAction action);
+  /// Continue after an error without repeating actions that already ran.
+  Stream<ChatMessage> retry();
 
-  /// Retrieve the full in-memory chat history.
+  /// The persisted conversation, oldest first.
   ResultFuture<List<ChatMessage>> getHistory();
 
-  /// Clear all stored chat messages.
   ResultVoid clearHistory();
+
+  /// Carry out a deletion the agent asked for, after the user approved it.
+  ResultFuture<ChatMessage> confirmDelete(String messageId);
 }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/goal_tree/domain/entities/goal_tree_node.dart';
 
 class GoalCard extends StatelessWidget {
@@ -19,8 +20,8 @@ class GoalCard extends StatelessWidget {
   final VoidCallback? onLongPress;
   final int index;
 
-  static const _doneGlow = Color(0xFF00E676);
-  static const _activeGlow = Color(0xFFFFAB40);
+  static const _doneGlow = Color(0xFF3DD68C);
+  static const _activeGlow = Color(0xFFFFB454);
   static const _todoGlow = Color(0xFF546E7A);
 
   Color get _accentColor {
@@ -49,8 +50,8 @@ class GoalCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1A1A2E),
-              const Color(0xFF16213E),
+              const Color(0xFF171B28),
+              const Color(0xFF151A29),
               accent.withValues(alpha: 0.08),
             ],
           ),
@@ -101,8 +102,7 @@ class GoalCard extends StatelessWidget {
                         height: 6,
                         child: LinearProgressIndicator(
                           value: progress,
-                          backgroundColor:
-                              Colors.white.withValues(alpha: 0.06),
+                          backgroundColor: Colors.white.withValues(alpha: 0.06),
                           color: accent,
                         ),
                       ),
@@ -119,7 +119,7 @@ class GoalCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '$completed of $total tasks',
+                          context.l10n.completedOf(completed, total),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.5),
                             fontWeight: FontWeight.w500,
@@ -136,9 +136,7 @@ class GoalCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            progress > 0
-                                ? '${(progress * 100).round()}%'
-                                : '',
+                            progress > 0 ? '${(progress * 100).round()}%' : '',
                             style: TextStyle(
                               color: accent,
                               fontSize: 11,

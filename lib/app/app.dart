@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:focusflow/app/router/app_router.dart';
 import 'package:focusflow/app/theme/app_theme.dart';
-import 'package:focusflow/l10n/app_localizations.dart';
+import 'package:focusflow/core/l10n/l10n.dart';
 
 class FocusFlowApp extends ConsumerWidget {
   const FocusFlowApp({super.key});
@@ -19,13 +18,14 @@ class FocusFlowApp extends ConsumerWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: AppLocalizations.supportedLocales,
+      locale: ref.watch(localeProvider),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: appLocales,
+      localeListResolutionCallback: resolveAppLocale,
+      builder: (context, child) {
+        currentL10n = context.l10n;
+        return child!;
+      },
       routerConfig: router,
     );
   }

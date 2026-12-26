@@ -46,8 +46,7 @@ class PomodoroSessionDto {
         type: TimerType.values[type],
         duration: Duration(seconds: duration),
         startedAt: DateTime.parse(startedAt),
-        completedAt:
-            completedAt != null ? DateTime.parse(completedAt!) : null,
+        completedAt: completedAt != null ? DateTime.parse(completedAt!) : null,
         wasCompleted: wasCompleted,
       );
 

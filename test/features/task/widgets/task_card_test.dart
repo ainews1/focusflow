@@ -35,7 +35,7 @@ void main() {
   Widget buildSubject({
     required TaskEntity task,
     VoidCallback? onTap,
-    VoidCallback? onDelete,
+    Future<bool> Function()? onDelete,
     VoidCallback? onStatusToggle,
   }) {
     return MaterialApp(
@@ -43,7 +43,7 @@ void main() {
         body: TaskCard(
           task: task,
           onTap: onTap ?? () {},
-          onDelete: onDelete ?? () {},
+          onDelete: onDelete ?? () async => false,
           onStatusToggle: onStatusToggle ?? () {},
         ),
       ),
@@ -98,8 +98,7 @@ void main() {
 
     testWidgets('shows overdue styling for past dates', (tester) async {
       final pastDate = now.subtract(const Duration(days: 3));
-      await tester
-          .pumpWidget(buildSubject(task: makeTask(dueDate: pastDate)));
+      await tester.pumpWidget(buildSubject(task: makeTask(dueDate: pastDate)));
 
       final formatted = DateFormat.yMMMd().format(pastDate);
       final textWidget = tester.widget<Text>(find.text(formatted));
@@ -136,21 +135,18 @@ void main() {
         onTap: () => tapped = true,
       ));
 
-      await tester.tap(find.byType(InkWell));
+      await tester.tap(find.text('Test Task'));
       expect(tapped, isTrue);
     });
 
-    testWidgets('swipe to dismiss triggers onDelete callback', (tester) async {
+    testWidgets('delete button triggers onDelete callback', (tester) async {
       var deleted = false;
       await tester.pumpWidget(buildSubject(
         task: makeTask(),
-        onDelete: () => deleted = true,
+        onDelete: () async => deleted = true,
       ));
 
-      // Dismissible swipes end-to-start (right to left).
-      await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
-      await tester.pumpAndSettle();
-
+      await tester.tap(find.byIcon(Icons.delete_outline));
       expect(deleted, isTrue);
     });
 
@@ -162,21 +158,21 @@ void main() {
       ));
 
       // The status toggle is an IconButton.
-      await tester.tap(find.byType(IconButton));
+      await tester.tap(find.byIcon(Icons.radio_button_unchecked));
       expect(toggled, isTrue);
     });
 
     testWidgets('done status shows check_circle icon', (tester) async {
-      await tester.pumpWidget(
-          buildSubject(task: makeTask(status: TaskStatus.done)));
+      await tester
+          .pumpWidget(buildSubject(task: makeTask(status: TaskStatus.done)));
 
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
 
     testWidgets('todo status shows radio_button_unchecked icon',
         (tester) async {
-      await tester.pumpWidget(
-          buildSubject(task: makeTask(status: TaskStatus.todo)));
+      await tester
+          .pumpWidget(buildSubject(task: makeTask(status: TaskStatus.todo)));
 
       expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
     });

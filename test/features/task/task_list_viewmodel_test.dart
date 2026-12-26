@@ -195,8 +195,7 @@ void main() {
           callCount++;
           return Right(callCount <= 1 ? tasks : tasksAfterDelete);
         });
-        when(() => mockDelete('1'))
-            .thenAnswer((_) async => const Right(null));
+        when(() => mockDelete('1')).thenAnswer((_) async => const Right(null));
 
         final c = createContainer();
         final notifier = c.read(taskListViewmodelProvider.notifier);
