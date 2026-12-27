@@ -7,6 +7,7 @@ import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart';
 import 'package:focusflow/features/pomodoro/domain/repositories/pomodoro_repository.dart';
 import 'package:focusflow/features/pomodoro/presentation/states/pomodoro_state.dart';
+import 'package:focusflow/shared/services/timer_alarm.dart';
 import 'package:focusflow/shared/services/timer_sound.dart';
 
 part 'pomodoro_viewmodel.g.dart';
@@ -15,6 +16,7 @@ part 'pomodoro_viewmodel.g.dart';
 @Riverpod(keepAlive: true)
 class PomodoroViewModel extends _$PomodoroViewModel {
   Timer? _ticker;
+  DateTime _endsAt = DateTime.now();
   int _completedSessions = 0;
   final _uuid = const Uuid();
   Future<void>? _ready;
@@ -45,6 +47,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
         selectTask(taskId);
         start();
       case PomodoroBreakTime(:final config):
+        _cancelAlarm();
         _goIdle(config);
         selectTask(taskId);
         start();
@@ -91,7 +94,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
         cfg = config;
         taskId = selectedTaskId;
         // Resume from paused.
-        _startTicker(current.remaining);
+        _startTicker(current.type, current.remaining);
         state = PomodoroState.running(
           type: current.type,
           remaining: current.remaining,
@@ -116,7 +119,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
       startedAt: DateTime.now(),
     );
 
-    _startTicker(duration);
+    _startTicker(TimerType.work, duration);
 
     state = PomodoroState.running(
       type: TimerType.work,
@@ -135,6 +138,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
     if (current is! PomodoroRunning) return;
 
     _disposeTicker();
+    _cancelAlarm();
 
     state = PomodoroState.paused(
       type: current.type,
@@ -150,6 +154,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
 
   void skip() {
     _disposeTicker();
+    _cancelAlarm();
     final current = state;
 
     switch (current) {
@@ -172,6 +177,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
       PomodoroCompleted() => const TimerConfig(),
     };
     _completedSessions = 0;
+    _cancelAlarm();
     _goIdle(config);
     _ready = _init();
   }
@@ -204,19 +210,29 @@ class PomodoroViewModel extends _$PomodoroViewModel {
 
   // --- Internal helpers ---
 
-  void _startTicker(Duration remaining) {
+  void _startTicker(TimerType type, Duration remaining) {
     _disposeTicker();
+    _endsAt = DateTime.now().add(remaining);
+    unawaited(ref.read(timerAlarmProvider).schedule(type, _endsAt));
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       _onTick();
     });
   }
 
+  void _cancelAlarm() => unawaited(ref.read(timerAlarmProvider).cancel());
+
+  /// Read from the clock, because ticks stop while the app is suspended.
+  Duration get _remaining => Duration(
+        seconds:
+            (_endsAt.difference(DateTime.now()).inMilliseconds / 1000).round(),
+      );
+
   void _onTick() {
     final current = state;
 
     switch (current) {
-      case PomodoroRunning(:final remaining, :final config, :final session):
-        final next = remaining - const Duration(seconds: 1);
+      case PomodoroRunning(:final config, :final session):
+        final next = _remaining;
         if (next.inSeconds <= 0) {
           _disposeTicker();
           _onTimerComplete(current.type, session, config);
@@ -224,8 +240,8 @@ class PomodoroViewModel extends _$PomodoroViewModel {
           state = current.copyWith(remaining: next);
         }
 
-      case PomodoroBreakTime(:final remaining, :final config):
-        final next = remaining - const Duration(seconds: 1);
+      case PomodoroBreakTime(:final config):
+        final next = _remaining;
         if (next.inSeconds <= 0) {
           _disposeTicker();
           _transitionAfterBreak(config);
@@ -273,7 +289,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
     );
 
     if (config.autoStartBreaks) {
-      _startTicker(breakDuration);
+      _startTicker(breakType, breakDuration);
     }
   }
 
@@ -295,7 +311,7 @@ class PomodoroViewModel extends _$PomodoroViewModel {
         totalSessions: config.sessionsBeforeLongBreak,
         config: config,
       );
-      _startTicker(duration);
+      _startTicker(TimerType.work, duration);
     } else {
       _goIdle(config);
       _ready = _init();

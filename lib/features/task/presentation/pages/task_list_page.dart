@@ -12,6 +12,7 @@ import 'package:focusflow/features/task/presentation/widgets/task_card.dart';
 import 'package:focusflow/features/task/presentation/widgets/today_header.dart';
 import 'package:focusflow/shared/widgets/content_width.dart';
 import 'package:focusflow/shared/widgets/language_button.dart';
+import 'package:focusflow/shared/widgets/theme_button.dart';
 
 class TaskListPage extends ConsumerStatefulWidget {
   const TaskListPage({super.key});
@@ -55,6 +56,7 @@ class _TaskListPageState extends ConsumerState<TaskListPage> {
               )
             : null,
         actions: [
+          const ThemeButton(),
           const LanguageButton(),
           IconButton(
             icon: Icon(_isSearching ? Icons.close : Icons.search),

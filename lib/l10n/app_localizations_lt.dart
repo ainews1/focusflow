@@ -207,6 +207,15 @@ class AppLocalizationsLt extends AppLocalizations {
   String get systemLanguage => 'Sistemos kalba';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Šviesi';
+
+  @override
+  String get themeDark => 'Tamsi';
+
+  @override
   String get navFocus => 'Fokusas';
 
   @override
@@ -398,6 +407,10 @@ class AppLocalizationsLt extends AppLocalizations {
   @override
   String get needApiKey =>
       'Kad galėtumėte naudoti asistentą, pridėkite API raktą arba pasirinkite „Ollama“.';
+
+  @override
+  String get needApiKeyPhone =>
+      'Kad galėtumėte naudoti asistentą, pridėkite API raktą.';
 
   @override
   String get settings => 'Nustatymai';
@@ -682,6 +695,10 @@ class AppLocalizationsLt extends AppLocalizations {
       'Nepavyko pasiekti serverio. Patikrinkite interneto ryšį (arba ar veikia „Ollama“).';
 
   @override
+  String get errUnreachablePhone =>
+      'Nepavyko pasiekti serverio. Patikrinkite interneto ryšį.';
+
+  @override
   String errNetwork(String error) {
     return 'Tinklo klaida: $error';
   }
@@ -719,4 +736,10 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get errTranscription => 'Transkribuoti nepavyko. Patikrinkite ryšį.';
+
+  @override
+  String get timerFocusDone => 'Fokuso sesija baigta';
+
+  @override
+  String get timerBreakDone => 'Pertrauka baigėsi';
 }

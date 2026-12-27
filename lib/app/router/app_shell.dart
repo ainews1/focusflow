@@ -74,6 +74,8 @@ class AppShell extends StatelessWidget {
             children: [
               NavigationRail(
                 extended: extended,
+                // Short windows (a phone on its side) cannot fit every item.
+                scrollable: true,
                 minExtendedWidth: 200,
                 selectedIndex: index,
                 onDestinationSelected: select,

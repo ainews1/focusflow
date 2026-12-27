@@ -14,9 +14,9 @@ part 'task_list_viewmodel.g.dart';
 @Riverpod(
     dependencies: [getAllTasksUseCase, deleteTaskUseCase, searchTasksUseCase])
 class TaskListViewmodel extends _$TaskListViewmodel {
-  late final GetAllTasksUseCase _getAllTasks;
-  late final DeleteTaskUseCase _deleteTask;
-  late final SearchTasksUseCase _searchTasks;
+  late GetAllTasksUseCase _getAllTasks;
+  late DeleteTaskUseCase _deleteTask;
+  late SearchTasksUseCase _searchTasks;
 
   @override
   TaskListState build() {

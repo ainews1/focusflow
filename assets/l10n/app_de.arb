@@ -66,6 +66,9 @@
   "day": "Tag",
   "language": "Sprache",
   "systemLanguage": "Systemsprache",
+  "theme": "Design",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
   "navFocus": "Fokus",
   "navGoals": "Ziele",
   "quickAdd": "Schnell hinzufügen",
@@ -123,6 +126,7 @@
   "clear": "Leeren",
   "aiSettingsAndMemory": "KI-Einstellungen und Gedächtnis",
   "needApiKey": "Füge einen API-Schlüssel hinzu oder wähle Ollama, um den Assistenten zu nutzen.",
+  "needApiKeyPhone": "Füge einen API-Schlüssel hinzu, um den Assistenten zu nutzen.",
   "settings": "Einstellungen",
   "chatWelcomeTitle": "Was machen wir?",
   "chatWelcomeBody": "Ich kann deinen Tag planen, Ziele aufteilen, Aufgaben verwalten und den Timer starten.",
@@ -204,6 +208,7 @@
   "treeHint": "Tippen zum Auf-/Zuklappen  •  Halten für Aktionen  •  Ziehen zum Bewegen",
   "errTimeout": "Zeitüberschreitung der Anfrage. Prüfe deine Verbindung und versuche es erneut.",
   "errUnreachable": "Server nicht erreichbar. Prüfe deine Internetverbindung (oder ob Ollama läuft).",
+  "errUnreachablePhone": "Server nicht erreichbar. Prüfe deine Internetverbindung.",
   "errNetwork": "Netzwerkfehler: {error}",
   "errKeyRejected": "Der API-Schlüssel wurde abgelehnt ({status}): {detail}",
   "errModelNotFound": "Modell oder Endpunkt nicht gefunden: {detail}\nWähle in den KI-Einstellungen ein anderes Modell.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Füge in den KI-Einstellungen deinen kostenlosen Groq-API-Schlüssel hinzu, um die Spracheingabe zu nutzen. Erhältlich unter console.groq.com/keys",
   "errNoSpeech": "Keine Sprache erkannt. Versuche es erneut.",
   "errVoiceKey": "Ungültiger Groq-API-Schlüssel. Prüfe die KI-Einstellungen.",
-  "errTranscription": "Transkription fehlgeschlagen. Prüfe deine Verbindung."
+  "errTranscription": "Transkription fehlgeschlagen. Prüfe deine Verbindung.",
+  "timerFocusDone": "Fokus-Sitzung abgeschlossen",
+  "timerBreakDone": "Die Pause ist vorbei"
 }

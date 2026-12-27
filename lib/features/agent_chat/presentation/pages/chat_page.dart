@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:focusflow/app/di/injection.dart';
 import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/agent_chat/data/datasources/chat_api_service.dart';
+import 'package:focusflow/features/agent_chat/data/datasources/providers/llm_provider.dart';
 import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 import 'package:focusflow/features/agent_chat/presentation/pages/llm_settings_page.dart';
 import 'package:focusflow/features/agent_chat/presentation/states/chat_state.dart';
@@ -150,7 +151,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             children: [
               if (!_hasApiKey)
                 _Notice(
-                  text: context.l10n.needApiKey,
+                  text: offersOllama
+                      ? context.l10n.needApiKey
+                      : context.l10n.needApiKeyPhone,
                   action: context.l10n.settings,
                   onAction: _openSettings,
                 ),

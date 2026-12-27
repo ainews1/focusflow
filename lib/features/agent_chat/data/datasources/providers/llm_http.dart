@@ -107,7 +107,9 @@ String _connectionMessage(DioException e) => switch (e.type) {
       DioExceptionType.receiveTimeout ||
       DioExceptionType.sendTimeout =>
         currentL10n.errTimeout,
-      DioExceptionType.connectionError => currentL10n.errUnreachable,
+      DioExceptionType.connectionError => offersOllama
+          ? currentL10n.errUnreachable
+          : currentL10n.errUnreachablePhone,
       _ => currentL10n.errNetwork(e.message ?? e.type.name),
     };
 

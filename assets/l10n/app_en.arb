@@ -66,6 +66,9 @@
   "day": "Day",
   "language": "Language",
   "systemLanguage": "System default",
+  "theme": "Theme",
+  "themeLight": "Light",
+  "themeDark": "Dark",
   "navFocus": "Focus",
   "navGoals": "Goals",
   "quickAdd": "Quick add",
@@ -172,6 +175,7 @@
   "clear": "Clear",
   "aiSettingsAndMemory": "AI settings and memory",
   "needApiKey": "Add an API key, or pick Ollama, to use the agent.",
+  "needApiKeyPhone": "Add an API key to use the agent.",
   "settings": "Settings",
   "chatWelcomeTitle": "What are we doing?",
   "chatWelcomeBody": "I can plan your day, break down goals, manage tasks and start the timer.",
@@ -364,6 +368,7 @@
   "treeHint": "Tap to expand/collapse  •  Long press for actions  •  Drag to move",
   "errTimeout": "The request timed out. Check your connection and try again.",
   "errUnreachable": "Could not reach the server. Check your internet connection (or that Ollama is running).",
+  "errUnreachablePhone": "Could not reach the server. Check your internet connection.",
   "errNetwork": "Network error: {error}",
   "@errNetwork": {
     "placeholders": {
@@ -410,5 +415,7 @@
   "errVoiceNoKey": "Add your free Groq API key in AI settings to use voice input. Get one at console.groq.com/keys",
   "errNoSpeech": "No speech detected. Try again.",
   "errVoiceKey": "Invalid Groq API key. Check AI settings.",
-  "errTranscription": "Transcription failed. Check your connection."
+  "errTranscription": "Transcription failed. Check your connection.",
+  "timerFocusDone": "Focus session complete",
+  "timerBreakDone": "Break is over"
 }

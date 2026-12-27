@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:focusflow/app/router/app_router.dart';
 import 'package:focusflow/app/theme/app_theme.dart';
+import 'package:focusflow/app/theme/theme_mode_controller.dart';
 import 'package:focusflow/core/l10n/l10n.dart';
 
 class FocusFlowApp extends ConsumerWidget {
@@ -17,7 +18,7 @@ class FocusFlowApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themeModeProvider),
       locale: ref.watch(localeProvider),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: appLocales,

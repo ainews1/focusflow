@@ -530,6 +530,24 @@ abstract class AppLocalizations {
   /// **'System default'**
   String get systemLanguage;
 
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
   /// No description provided for @navFocus.
   ///
   /// In en, this message translates to:
@@ -871,6 +889,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add an API key, or pick Ollama, to use the agent.'**
   String get needApiKey;
+
+  /// No description provided for @needApiKeyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an API key to use the agent.'**
+  String get needApiKeyPhone;
 
   /// No description provided for @settings.
   ///
@@ -1358,6 +1382,12 @@ abstract class AppLocalizations {
   /// **'Could not reach the server. Check your internet connection (or that Ollama is running).'**
   String get errUnreachable;
 
+  /// No description provided for @errUnreachablePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your internet connection.'**
+  String get errUnreachablePhone;
+
   /// No description provided for @errNetwork.
   ///
   /// In en, this message translates to:
@@ -1411,6 +1441,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transcription failed. Check your connection.'**
   String get errTranscription;
+
+  /// No description provided for @timerFocusDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus session complete'**
+  String get timerFocusDone;
+
+  /// No description provided for @timerBreakDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Break is over'**
+  String get timerBreakDone;
 }
 
 class _AppLocalizationsDelegate

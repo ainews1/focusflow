@@ -66,6 +66,9 @@
   "day": "Dag",
   "language": "Taal",
   "systemLanguage": "Systeemtaal",
+  "theme": "Thema",
+  "themeLight": "Licht",
+  "themeDark": "Donker",
   "navFocus": "Focus",
   "navGoals": "Doelen",
   "quickAdd": "Snel toevoegen",
@@ -123,6 +126,7 @@
   "clear": "Wissen",
   "aiSettingsAndMemory": "AI-instellingen en geheugen",
   "needApiKey": "Voeg een API-sleutel toe of kies Ollama om de assistent te gebruiken.",
+  "needApiKeyPhone": "Voeg een API-sleutel toe om de assistent te gebruiken.",
   "settings": "Instellingen",
   "chatWelcomeTitle": "Wat gaan we doen?",
   "chatWelcomeBody": "Ik kan je dag plannen, doelen opsplitsen, taken beheren en de timer starten.",
@@ -204,6 +208,7 @@
   "treeHint": "Tik om uit/in te klappen  •  Houd vast voor acties  •  Sleep om te verplaatsen",
   "errTimeout": "De aanvraag duurde te lang. Controleer je verbinding en probeer het opnieuw.",
   "errUnreachable": "Kan de server niet bereiken. Controleer je internetverbinding (of dat Ollama draait).",
+  "errUnreachablePhone": "Kan de server niet bereiken. Controleer je internetverbinding.",
   "errNetwork": "Netwerkfout: {error}",
   "errKeyRejected": "De API-sleutel is geweigerd ({status}): {detail}",
   "errModelNotFound": "Model of eindpunt niet gevonden: {detail}\nKies een ander model in de AI-instellingen.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Voeg je gratis Groq-API-sleutel toe in de AI-instellingen om spraakinvoer te gebruiken. Haal er een op via console.groq.com/keys",
   "errNoSpeech": "Geen spraak gedetecteerd. Probeer het opnieuw.",
   "errVoiceKey": "Ongeldige Groq-API-sleutel. Controleer de AI-instellingen.",
-  "errTranscription": "Transcriptie mislukt. Controleer je verbinding."
+  "errTranscription": "Transcriptie mislukt. Controleer je verbinding.",
+  "timerFocusDone": "Focussessie voltooid",
+  "timerBreakDone": "De pauze is voorbij"
 }

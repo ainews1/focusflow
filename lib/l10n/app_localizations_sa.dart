@@ -207,6 +207,15 @@ class AppLocalizationsSa extends AppLocalizations {
   String get systemLanguage => 'यन्त्रस्य भाषा';
 
   @override
+  String get theme => 'वर्णविन्यासः';
+
+  @override
+  String get themeLight => 'प्रकाशः';
+
+  @override
+  String get themeDark => 'कृष्णः';
+
+  @override
   String get navFocus => 'ध्यानम्';
 
   @override
@@ -399,6 +408,9 @@ class AppLocalizationsSa extends AppLocalizations {
   @override
   String get needApiKey =>
       'सहायकस्य उपयोगाय API-कुञ्चिकां योजयतु अथवा Ollama चिनोतु।';
+
+  @override
+  String get needApiKeyPhone => 'सहायकस्य उपयोगाय API-कुञ्चिकां योजयतु।';
 
   @override
   String get settings => 'विन्यासः';
@@ -682,6 +694,10 @@ class AppLocalizationsSa extends AppLocalizations {
       'सेवकं प्राप्तुं न शक्यते। अन्तर्जालसंयोगं (Ollama चलति वा इति) परीक्षताम्।';
 
   @override
+  String get errUnreachablePhone =>
+      'सेवकं प्राप्तुं न शक्यते। अन्तर्जालसंयोगं परीक्षताम्।';
+
+  @override
   String errNetwork(String error) {
     return 'जालदोषः: $error';
   }
@@ -719,4 +735,10 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get errTranscription => 'प्रतिलेखनं विफलम्। संयोगं परीक्षताम्।';
+
+  @override
+  String get timerFocusDone => 'ध्यानसत्रं समाप्तम्';
+
+  @override
+  String get timerBreakDone => 'विरामः समाप्तः';
 }

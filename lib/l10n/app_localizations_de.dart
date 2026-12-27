@@ -209,6 +209,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get systemLanguage => 'Systemsprache';
 
   @override
+  String get theme => 'Design';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
   String get navFocus => 'Fokus';
 
   @override
@@ -401,6 +410,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get needApiKey =>
       'Füge einen API-Schlüssel hinzu oder wähle Ollama, um den Assistenten zu nutzen.';
+
+  @override
+  String get needApiKeyPhone =>
+      'Füge einen API-Schlüssel hinzu, um den Assistenten zu nutzen.';
 
   @override
   String get settings => 'Einstellungen';
@@ -685,6 +698,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Server nicht erreichbar. Prüfe deine Internetverbindung (oder ob Ollama läuft).';
 
   @override
+  String get errUnreachablePhone =>
+      'Server nicht erreichbar. Prüfe deine Internetverbindung.';
+
+  @override
   String errNetwork(String error) {
     return 'Netzwerkfehler: $error';
   }
@@ -723,4 +740,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errTranscription =>
       'Transkription fehlgeschlagen. Prüfe deine Verbindung.';
+
+  @override
+  String get timerFocusDone => 'Fokus-Sitzung abgeschlossen';
+
+  @override
+  String get timerBreakDone => 'Die Pause ist vorbei';
 }

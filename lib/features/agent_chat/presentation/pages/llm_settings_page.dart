@@ -122,7 +122,9 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
     );
   }
 
-  Future<void> _editKey(LlmProviderType type) async {
+  /// [select] switches to [type] once its key is saved. Without it the switch
+  /// happens only if the current provider cannot answer yet.
+  Future<void> _editKey(LlmProviderType type, {bool select = false}) async {
     final config = llmProviderConfigs[type]!;
     final result = await _ask(
       title: context.l10n.providerApiKey(config.displayName),
@@ -135,6 +137,9 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
     );
     if (result == null) return;
     await _service.saveApiKey(type, result);
+    if (result.isNotEmpty && (select || !await _service.hasApiKey())) {
+      await _selectProvider(type);
+    }
     await _loadKeyStatus();
   }
 
@@ -164,7 +169,7 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
             Card(
               child: Column(
                 children: [
-                  for (final type in LlmProviderType.values)
+                  for (final type in availableProviders)
                     ListTile(
                       selected: type == selected,
                       leading: Icon(
@@ -188,7 +193,7 @@ class _LlmSettingsPageState extends State<LlmSettingsPage> {
                                     : Icons.add,
                               ),
                               tooltip: context.l10n.apiKey,
-                              onPressed: () => _editKey(type),
+                              onPressed: () => _editKey(type, select: true),
                             )
                           : null,
                       onTap: () => _selectProvider(type),

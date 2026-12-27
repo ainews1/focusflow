@@ -75,6 +75,26 @@ void main() {
   // -----------------------------------------------------------------------
 
   group('TaskListViewmodel', () {
+    group('invalidate', () {
+      // Creating a task invalidates this provider; the list must reload.
+      test('reloads the tasks after being invalidated', () async {
+        when(() => mockGetAll())
+            .thenAnswer((_) async => Right([_task(id: '1')]));
+        final c = createContainer();
+        await Future<void>.delayed(Duration.zero);
+
+        when(() => mockGetAll())
+            .thenAnswer((_) async => Right([_task(id: '1'), _task(id: '2')]));
+        c.invalidate(taskListViewmodelProvider);
+        c.read(taskListViewmodelProvider);
+        await Future<void>.delayed(Duration.zero);
+
+        final state = c.read(taskListViewmodelProvider);
+        expect(state, isA<TaskListLoaded>());
+        expect((state as TaskListLoaded).tasks, hasLength(2));
+      });
+    });
+
     group('initial load', () {
       test('emits loading then loaded state on successful load', () async {
         final tasks = [_task(id: '1'), _task(id: '2')];

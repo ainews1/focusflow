@@ -207,6 +207,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get systemLanguage => 'System default';
 
   @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
   String get navFocus => 'Focus';
 
   @override
@@ -395,6 +404,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get needApiKey => 'Add an API key, or pick Ollama, to use the agent.';
+
+  @override
+  String get needApiKeyPhone => 'Add an API key to use the agent.';
 
   @override
   String get settings => 'Settings';
@@ -678,6 +690,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Could not reach the server. Check your internet connection (or that Ollama is running).';
 
   @override
+  String get errUnreachablePhone =>
+      'Could not reach the server. Check your internet connection.';
+
+  @override
   String errNetwork(String error) {
     return 'Network error: $error';
   }
@@ -714,4 +730,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errTranscription => 'Transcription failed. Check your connection.';
+
+  @override
+  String get timerFocusDone => 'Focus session complete';
+
+  @override
+  String get timerBreakDone => 'Break is over';
 }

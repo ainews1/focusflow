@@ -6,6 +6,7 @@ import 'package:focusflow/features/pomodoro/domain/entities/pomodoro_entity.dart
 import 'package:focusflow/features/pomodoro/domain/repositories/pomodoro_repository.dart';
 import 'package:focusflow/features/pomodoro/presentation/states/pomodoro_state.dart';
 import 'package:focusflow/features/pomodoro/presentation/viewmodels/pomodoro_viewmodel.dart';
+import 'package:focusflow/shared/services/timer_alarm.dart';
 import 'package:focusflow/shared/services/timer_sound.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fpdart/fpdart.dart';
@@ -16,6 +17,20 @@ import 'package:mocktail/mocktail.dart';
 // ---------------------------------------------------------------------------
 
 class MockPomodoroRepository extends Mock implements PomodoroRepository {}
+
+class FakeTimerAlarm extends Fake implements TimerAlarm {
+  TimerType? pending;
+  DateTime? endsAt;
+
+  @override
+  Future<void> schedule(TimerType type, DateTime at) async {
+    pending = type;
+    endsAt = at;
+  }
+
+  @override
+  Future<void> cancel() async => pending = null;
+}
 
 class FakePomodoroSession extends Fake implements PomodoroSession {}
 
@@ -38,6 +53,7 @@ const _testConfig = TimerConfig(
 void main() {
   late MockPomodoroRepository mockRepo;
   late ProviderContainer container;
+  late FakeTimerAlarm alarm;
   var beeps = 0;
 
   setUpAll(() {
@@ -48,6 +64,7 @@ void main() {
   setUp(() {
     mockRepo = MockPomodoroRepository();
     beeps = 0;
+    alarm = FakeTimerAlarm();
 
     // Default stubs for _init() which runs in build().
     when(() => mockRepo.getConfig())
@@ -76,6 +93,7 @@ void main() {
       overrides: [
         pomodoroRepositoryProvider.overrideWithValue(mockRepo),
         timerSoundProvider.overrideWithValue(() async => beeps++),
+        timerAlarmProvider.overrideWithValue(alarm),
       ],
     );
     container.listen(pomodoroViewModelProvider, (_, __) {});
@@ -87,6 +105,35 @@ void main() {
   // -----------------------------------------------------------------------
 
   group('PomodoroViewModel', () {
+    test('start sets the end alert, pause and reset remove it', () async {
+      createContainer();
+      final vm = container.read(pomodoroViewModelProvider.notifier);
+      await vm.startFor(null);
+      expect(alarm.pending, TimerType.work);
+      expect(
+        alarm.endsAt!.difference(DateTime.now()).inMilliseconds,
+        closeTo(3000, 200),
+      );
+
+      vm.pause();
+      expect(alarm.pending, isNull);
+      vm.resume();
+      expect(alarm.pending, TimerType.work);
+      vm.reset();
+      expect(alarm.pending, isNull);
+    });
+
+    test('finishing on its own keeps the alert', () async {
+      createContainer();
+      await container.read(pomodoroViewModelProvider.notifier).startFor(null);
+      await Future<void>.delayed(const Duration(milliseconds: 3500));
+      expect(
+        container.read(pomodoroViewModelProvider),
+        isA<PomodoroBreakTime>(),
+      );
+      expect(alarm.pending, TimerType.work);
+    });
+
     group('initial state', () {
       test('is idle with config and stats from repository', () async {
         final c = createContainer();

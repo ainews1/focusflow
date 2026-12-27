@@ -18,11 +18,13 @@ class GoalTreeNode {
         children.length;
   }
 
-  /// Total number of tasks in this subtree (including this node).
-  int get totalTasks => 1 + children.fold(0, (sum, c) => sum + c.totalTasks);
+  /// Number of tasks below this node. The node itself is not one of its steps.
+  int get totalTasks => children.fold(0, (sum, c) => sum + 1 + c.totalTasks);
 
-  /// Number of completed tasks in this subtree (including this node).
-  int get completedTasks =>
-      (task.status == TaskStatus.done ? 1 : 0) +
-      children.fold(0, (sum, c) => sum + c.completedTasks);
+  /// Number of completed tasks below this node.
+  int get completedTasks => children.fold(
+        0,
+        (sum, c) =>
+            sum + (c.task.status == TaskStatus.done ? 1 : 0) + c.completedTasks,
+      );
 }

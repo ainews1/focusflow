@@ -66,6 +66,9 @@
   "day": "Diena",
   "language": "Valoda",
   "systemLanguage": "Sistēmas valoda",
+  "theme": "Motīvs",
+  "themeLight": "Gaišs",
+  "themeDark": "Tumšs",
   "navFocus": "Fokuss",
   "navGoals": "Mērķi",
   "quickAdd": "Ātri pievienot",
@@ -123,6 +126,7 @@
   "clear": "Notīrīt",
   "aiSettingsAndMemory": "MI iestatījumi un atmiņa",
   "needApiKey": "Lai lietotu asistentu, pievienojiet API atslēgu vai izvēlieties Ollama.",
+  "needApiKeyPhone": "Lai lietotu asistentu, pievienojiet API atslēgu.",
   "settings": "Iestatījumi",
   "chatWelcomeTitle": "Ko darīsim?",
   "chatWelcomeBody": "Es varu ieplānot dienu, sadalīt mērķus, pārvaldīt uzdevumus un palaist taimeri.",
@@ -204,6 +208,7 @@
   "treeHint": "Pieskarieties, lai izvērstu/sakļautu  •  Turiet darbībām  •  Velciet, lai pārvietotu",
   "errTimeout": "Pieprasījumam beidzās laiks. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
   "errUnreachable": "Neizdevās sasniegt serveri. Pārbaudiet interneta savienojumu (vai to, ka darbojas Ollama).",
+  "errUnreachablePhone": "Neizdevās sasniegt serveri. Pārbaudiet interneta savienojumu.",
   "errNetwork": "Tīkla kļūda: {error}",
   "errKeyRejected": "API atslēga tika noraidīta ({status}): {detail}",
   "errModelNotFound": "Modelis vai adrese nav atrasta: {detail}\nIzvēlieties citu modeli MI iestatījumos.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Lai izmantotu balss ievadi, MI iestatījumos pievienojiet bezmaksas Groq API atslēgu. Iegūstiet to console.groq.com/keys",
   "errNoSpeech": "Runa netika uztverta. Mēģiniet vēlreiz.",
   "errVoiceKey": "Nederīga Groq API atslēga. Pārbaudiet MI iestatījumus.",
-  "errTranscription": "Transkripcija neizdevās. Pārbaudiet savienojumu."
+  "errTranscription": "Transkripcija neizdevās. Pārbaudiet savienojumu.",
+  "timerFocusDone": "Fokusa sesija pabeigta",
+  "timerBreakDone": "Pauze ir beigusies"
 }

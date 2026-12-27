@@ -31,7 +31,7 @@ class ChatApiService {
 
   LlmProviderType get selectedProviderType {
     final stored = _prefs?.getString(_providerKey);
-    return LlmProviderType.values.firstWhere(
+    return availableProviders.firstWhere(
       (t) => t.name == stored,
       orElse: () => LlmProviderType.anthropic,
     );

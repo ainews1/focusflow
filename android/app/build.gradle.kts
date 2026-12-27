@@ -29,7 +29,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.focusflow.app"
+        applicationId = "app.focusflow"
         minSdk = 24
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
@@ -47,7 +47,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // Without the upload key (CI, contributors) builds are debug-signed:
+            // fine for testing, refused by Google Play.
+            signingConfig = signingConfigs.getByName(
+                if (keystoreFile.exists()) "release" else "debug"
+            )
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

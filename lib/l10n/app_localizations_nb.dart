@@ -208,6 +208,15 @@ class AppLocalizationsNb extends AppLocalizations {
   String get systemLanguage => 'Systemspråk';
 
   @override
+  String get theme => 'Tema';
+
+  @override
+  String get themeLight => 'Lyst';
+
+  @override
+  String get themeDark => 'Mørkt';
+
+  @override
   String get navFocus => 'Fokus';
 
   @override
@@ -399,6 +408,9 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get needApiKey =>
       'Legg til en API-nøkkel, eller velg Ollama, for å bruke agenten.';
+
+  @override
+  String get needApiKeyPhone => 'Legg til en API-nøkkel for å bruke agenten.';
 
   @override
   String get settings => 'Innstillinger';
@@ -683,6 +695,10 @@ class AppLocalizationsNb extends AppLocalizations {
       'Fikk ikke kontakt med serveren. Sjekk internettforbindelsen (eller at Ollama kjører).';
 
   @override
+  String get errUnreachablePhone =>
+      'Fikk ikke kontakt med serveren. Sjekk internettforbindelsen.';
+
+  @override
   String errNetwork(String error) {
     return 'Nettverksfeil: $error';
   }
@@ -720,4 +736,10 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get errTranscription =>
       'Transkripsjonen mislyktes. Sjekk tilkoblingen.';
+
+  @override
+  String get timerFocusDone => 'Fokusøkten er fullført';
+
+  @override
+  String get timerBreakDone => 'Pausen er over';
 }

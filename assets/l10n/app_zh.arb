@@ -66,6 +66,9 @@
   "day": "日",
   "language": "语言",
   "systemLanguage": "跟随系统",
+  "theme": "主题",
+  "themeLight": "浅色",
+  "themeDark": "深色",
   "navFocus": "专注",
   "navGoals": "目标",
   "quickAdd": "快速添加",
@@ -123,6 +126,7 @@
   "clear": "清空",
   "aiSettingsAndMemory": "AI 设置与记忆",
   "needApiKey": "添加 API 密钥或选择 Ollama 即可使用助手。",
+  "needApiKeyPhone": "添加 API 密钥即可使用助手。",
   "settings": "设置",
   "chatWelcomeTitle": "我们做点什么？",
   "chatWelcomeBody": "我可以规划你的一天、拆解目标、管理任务并启动计时器。",
@@ -204,6 +208,7 @@
   "treeHint": "点按展开/收起  •  长按显示操作  •  拖动以移动",
   "errTimeout": "请求超时。请检查网络后重试。",
   "errUnreachable": "无法连接服务器。请检查网络连接（或确认 Ollama 正在运行）。",
+  "errUnreachablePhone": "无法连接服务器。请检查网络连接。",
   "errNetwork": "网络错误：{error}",
   "errKeyRejected": "API 密钥被拒绝（{status}）：{detail}",
   "errModelNotFound": "找不到模型或接口：{detail}\n请在 AI 设置中选择其他模型。",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "在 AI 设置中添加免费的 Groq API 密钥即可使用语音输入。获取地址：console.groq.com/keys",
   "errNoSpeech": "未检测到语音，请重试。",
   "errVoiceKey": "Groq API 密钥无效。请检查 AI 设置。",
-  "errTranscription": "转写失败。请检查网络连接。"
+  "errTranscription": "转写失败。请检查网络连接。",
+  "timerFocusDone": "专注时段已完成",
+  "timerBreakDone": "休息结束"
 }

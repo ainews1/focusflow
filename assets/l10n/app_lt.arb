@@ -66,6 +66,9 @@
   "day": "Diena",
   "language": "Kalba",
   "systemLanguage": "Sistemos kalba",
+  "theme": "Tema",
+  "themeLight": "Šviesi",
+  "themeDark": "Tamsi",
   "navFocus": "Fokusas",
   "navGoals": "Tikslai",
   "quickAdd": "Greitai pridėti",
@@ -123,6 +126,7 @@
   "clear": "Išvalyti",
   "aiSettingsAndMemory": "DI nustatymai ir atmintis",
   "needApiKey": "Kad galėtumėte naudoti asistentą, pridėkite API raktą arba pasirinkite „Ollama“.",
+  "needApiKeyPhone": "Kad galėtumėte naudoti asistentą, pridėkite API raktą.",
   "settings": "Nustatymai",
   "chatWelcomeTitle": "Ką veiksime?",
   "chatWelcomeBody": "Galiu suplanuoti dieną, išskaidyti tikslus, tvarkyti užduotis ir paleisti laikmatį.",
@@ -204,6 +208,7 @@
   "treeHint": "Bakstelėkite, kad išskleistumėte  •  Palaikykite veiksmams  •  Vilkite, kad perkeltumėte",
   "errTimeout": "Baigėsi užklausos laikas. Patikrinkite ryšį ir bandykite dar kartą.",
   "errUnreachable": "Nepavyko pasiekti serverio. Patikrinkite interneto ryšį (arba ar veikia „Ollama“).",
+  "errUnreachablePhone": "Nepavyko pasiekti serverio. Patikrinkite interneto ryšį.",
   "errNetwork": "Tinklo klaida: {error}",
   "errKeyRejected": "API raktas atmestas ({status}): {detail}",
   "errModelNotFound": "Modelis arba adresas nerastas: {detail}\nPasirinkite kitą modelį DI nustatymuose.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Kad galėtumėte naudoti įvestį balsu, DI nustatymuose pridėkite nemokamą „Groq“ API raktą. Jį gausite console.groq.com/keys",
   "errNoSpeech": "Kalbos neaptikta. Bandykite dar kartą.",
   "errVoiceKey": "Netinkamas „Groq“ API raktas. Patikrinkite DI nustatymus.",
-  "errTranscription": "Transkribuoti nepavyko. Patikrinkite ryšį."
+  "errTranscription": "Transkribuoti nepavyko. Patikrinkite ryšį.",
+  "timerFocusDone": "Fokuso sesija baigta",
+  "timerBreakDone": "Pertrauka baigėsi"
 }

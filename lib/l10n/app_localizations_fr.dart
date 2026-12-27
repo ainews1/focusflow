@@ -208,6 +208,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get systemLanguage => 'Langue du système';
 
   @override
+  String get theme => 'Thème';
+
+  @override
+  String get themeLight => 'Clair';
+
+  @override
+  String get themeDark => 'Sombre';
+
+  @override
   String get navFocus => 'Focus';
 
   @override
@@ -400,6 +409,9 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get needApiKey =>
       'Ajoutez une clé API ou choisissez Ollama pour utiliser l\'agent.';
+
+  @override
+  String get needApiKeyPhone => 'Ajoutez une clé API pour utiliser l\'agent.';
 
   @override
   String get settings => 'Réglages';
@@ -684,6 +696,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de joindre le serveur. Vérifiez votre connexion internet (ou qu\'Ollama est lancé).';
 
   @override
+  String get errUnreachablePhone =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion internet.';
+
+  @override
   String errNetwork(String error) {
     return 'Erreur réseau : $error';
   }
@@ -722,4 +738,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errTranscription =>
       'Échec de la transcription. Vérifiez votre connexion.';
+
+  @override
+  String get timerFocusDone => 'Session de concentration terminée';
+
+  @override
+  String get timerBreakDone => 'La pause est terminée';
 }

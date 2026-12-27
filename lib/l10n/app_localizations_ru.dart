@@ -207,6 +207,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get systemLanguage => 'Язык системы';
 
   @override
+  String get theme => 'Тема';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
   String get navFocus => 'Фокус';
 
   @override
@@ -398,6 +407,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get needApiKey =>
       'Чтобы пользоваться ассистентом, добавьте API-ключ или выберите Ollama.';
+
+  @override
+  String get needApiKeyPhone =>
+      'Чтобы пользоваться ассистентом, добавьте API-ключ.';
 
   @override
   String get settings => 'Настройки';
@@ -681,6 +694,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сервер недоступен. Проверьте подключение к интернету (или запущен ли Ollama).';
 
   @override
+  String get errUnreachablePhone =>
+      'Сервер недоступен. Проверьте подключение к интернету.';
+
+  @override
   String errNetwork(String error) {
     return 'Ошибка сети: $error';
   }
@@ -718,4 +735,10 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get errTranscription =>
       'Не удалось расшифровать запись. Проверьте подключение.';
+
+  @override
+  String get timerFocusDone => 'Сеанс фокусировки завершён';
+
+  @override
+  String get timerBreakDone => 'Перерыв окончен';
 }

@@ -207,6 +207,15 @@ class AppLocalizationsLv extends AppLocalizations {
   String get systemLanguage => 'Sistēmas valoda';
 
   @override
+  String get theme => 'Motīvs';
+
+  @override
+  String get themeLight => 'Gaišs';
+
+  @override
+  String get themeDark => 'Tumšs';
+
+  @override
   String get navFocus => 'Fokuss';
 
   @override
@@ -398,6 +407,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get needApiKey =>
       'Lai lietotu asistentu, pievienojiet API atslēgu vai izvēlieties Ollama.';
+
+  @override
+  String get needApiKeyPhone =>
+      'Lai lietotu asistentu, pievienojiet API atslēgu.';
 
   @override
   String get settings => 'Iestatījumi';
@@ -682,6 +695,10 @@ class AppLocalizationsLv extends AppLocalizations {
       'Neizdevās sasniegt serveri. Pārbaudiet interneta savienojumu (vai to, ka darbojas Ollama).';
 
   @override
+  String get errUnreachablePhone =>
+      'Neizdevās sasniegt serveri. Pārbaudiet interneta savienojumu.';
+
+  @override
   String errNetwork(String error) {
     return 'Tīkla kļūda: $error';
   }
@@ -720,4 +737,10 @@ class AppLocalizationsLv extends AppLocalizations {
   @override
   String get errTranscription =>
       'Transkripcija neizdevās. Pārbaudiet savienojumu.';
+
+  @override
+  String get timerFocusDone => 'Fokusa sesija pabeigta';
+
+  @override
+  String get timerBreakDone => 'Pauze ir beigusies';
 }

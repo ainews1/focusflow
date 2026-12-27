@@ -66,6 +66,9 @@
   "day": "Dag",
   "language": "Språk",
   "systemLanguage": "Systemspråk",
+  "theme": "Tema",
+  "themeLight": "Lyst",
+  "themeDark": "Mørkt",
   "navFocus": "Fokus",
   "navGoals": "Mål",
   "quickAdd": "Hurtigtillegg",
@@ -123,6 +126,7 @@
   "clear": "Tøm",
   "aiSettingsAndMemory": "KI-innstillinger og minne",
   "needApiKey": "Legg til en API-nøkkel, eller velg Ollama, for å bruke agenten.",
+  "needApiKeyPhone": "Legg til en API-nøkkel for å bruke agenten.",
   "settings": "Innstillinger",
   "chatWelcomeTitle": "Hva skal vi gjøre?",
   "chatWelcomeBody": "Jeg kan planlegge dagen, dele opp mål, håndtere oppgaver og starte tidtakeren.",
@@ -204,6 +208,7 @@
   "treeHint": "Trykk for å utvide/skjule  •  Hold for handlinger  •  Dra for å flytte",
   "errTimeout": "Forespørselen tok for lang tid. Sjekk tilkoblingen og prøv igjen.",
   "errUnreachable": "Fikk ikke kontakt med serveren. Sjekk internettforbindelsen (eller at Ollama kjører).",
+  "errUnreachablePhone": "Fikk ikke kontakt med serveren. Sjekk internettforbindelsen.",
   "errNetwork": "Nettverksfeil: {error}",
   "errKeyRejected": "API-nøkkelen ble avvist ({status}): {detail}",
   "errModelNotFound": "Fant ikke modellen eller endepunktet: {detail}\nVelg en annen modell i KI-innstillingene.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Legg til den gratis Groq-API-nøkkelen din i KI-innstillingene for å bruke taleinndata. Skaff en på console.groq.com/keys",
   "errNoSpeech": "Ingen tale oppdaget. Prøv igjen.",
   "errVoiceKey": "Ugyldig Groq-API-nøkkel. Sjekk KI-innstillingene.",
-  "errTranscription": "Transkripsjonen mislyktes. Sjekk tilkoblingen."
+  "errTranscription": "Transkripsjonen mislyktes. Sjekk tilkoblingen.",
+  "timerFocusDone": "Fokusøkten er fullført",
+  "timerBreakDone": "Pausen er over"
 }

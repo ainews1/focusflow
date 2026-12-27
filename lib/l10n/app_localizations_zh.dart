@@ -207,6 +207,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get systemLanguage => '跟随系统';
 
   @override
+  String get theme => '主题';
+
+  @override
+  String get themeLight => '浅色';
+
+  @override
+  String get themeDark => '深色';
+
+  @override
   String get navFocus => '专注';
 
   @override
@@ -390,6 +399,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get needApiKey => '添加 API 密钥或选择 Ollama 即可使用助手。';
+
+  @override
+  String get needApiKeyPhone => '添加 API 密钥即可使用助手。';
 
   @override
   String get settings => '设置';
@@ -665,6 +677,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errUnreachable => '无法连接服务器。请检查网络连接（或确认 Ollama 正在运行）。';
 
   @override
+  String get errUnreachablePhone => '无法连接服务器。请检查网络连接。';
+
+  @override
   String errNetwork(String error) {
     return '网络错误：$error';
   }
@@ -701,4 +716,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get errTranscription => '转写失败。请检查网络连接。';
+
+  @override
+  String get timerFocusDone => '专注时段已完成';
+
+  @override
+  String get timerBreakDone => '休息结束';
 }

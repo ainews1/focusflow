@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 enum LlmProviderType {
   anthropic,
   openai,
@@ -147,6 +149,17 @@ abstract interface class LlmProvider {
 }
 
 /// Static registry of all provider configs.
+/// Ollama runs on the same computer as the app, so phones cannot use it.
+bool get offersOllama =>
+    defaultTargetPlatform != TargetPlatform.android &&
+    defaultTargetPlatform != TargetPlatform.iOS;
+
+/// The providers that can work on this device.
+List<LlmProviderType> get availableProviders => [
+      for (final type in LlmProviderType.values)
+        if (type != LlmProviderType.ollama || offersOllama) type,
+    ];
+
 const llmProviderConfigs = <LlmProviderType, LlmProviderConfig>{
   LlmProviderType.anthropic: LlmProviderConfig(
     type: LlmProviderType.anthropic,

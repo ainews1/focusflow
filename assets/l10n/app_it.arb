@@ -66,6 +66,9 @@
   "day": "Giorno",
   "language": "Lingua",
   "systemLanguage": "Lingua di sistema",
+  "theme": "Tema",
+  "themeLight": "Chiaro",
+  "themeDark": "Scuro",
   "navFocus": "Focus",
   "navGoals": "Obiettivi",
   "quickAdd": "Aggiunta rapida",
@@ -123,6 +126,7 @@
   "clear": "Cancella",
   "aiSettingsAndMemory": "Impostazioni IA e memoria",
   "needApiKey": "Aggiungi una chiave API o scegli Ollama per usare l'assistente.",
+  "needApiKeyPhone": "Aggiungi una chiave API per usare l'assistente.",
   "settings": "Impostazioni",
   "chatWelcomeTitle": "Cosa facciamo?",
   "chatWelcomeBody": "Posso pianificare la giornata, scomporre obiettivi, gestire attività e avviare il timer.",
@@ -204,6 +208,7 @@
   "treeHint": "Tocca per espandere/comprimere  •  Tieni premuto per le azioni  •  Trascina per spostare",
   "errTimeout": "Richiesta scaduta. Controlla la connessione e riprova.",
   "errUnreachable": "Impossibile raggiungere il server. Controlla la connessione a internet (o che Ollama sia in esecuzione).",
+  "errUnreachablePhone": "Impossibile raggiungere il server. Controlla la connessione a internet.",
   "errNetwork": "Errore di rete: {error}",
   "errKeyRejected": "La chiave API è stata rifiutata ({status}): {detail}",
   "errModelNotFound": "Modello o endpoint non trovato: {detail}\nScegli un altro modello nelle impostazioni IA.",
@@ -212,5 +217,7 @@
   "errVoiceNoKey": "Aggiungi la tua chiave API Groq gratuita nelle impostazioni IA per usare l'input vocale. Ottienila su console.groq.com/keys",
   "errNoSpeech": "Nessun parlato rilevato. Riprova.",
   "errVoiceKey": "Chiave API Groq non valida. Controlla le impostazioni IA.",
-  "errTranscription": "Trascrizione non riuscita. Controlla la connessione."
+  "errTranscription": "Trascrizione non riuscita. Controlla la connessione.",
+  "timerFocusDone": "Sessione di concentrazione completata",
+  "timerBreakDone": "La pausa è finita"
 }
