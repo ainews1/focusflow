@@ -48,6 +48,10 @@ class ChatRepositoryImpl implements ChatRepository {
   final AgentMemory memory;
   final ChatDao chatDao;
 
+  /// Goes up when the chat is cleared, so a reply that is still winding down
+  /// cannot write itself back.
+  int _conversation = 0;
+
   late final _toolbox = AgentToolbox(
     tasks: taskRepository,
     pomodoro: pomodoroRepository,
@@ -71,6 +75,11 @@ class ChatRepositoryImpl implements ChatRepository {
   Stream<ChatMessage> retry() => _runAgent();
 
   Stream<ChatMessage> _runAgent() async* {
+    final conversation = _conversation;
+    Future<void> save(ChatMessage m) async {
+      if (conversation == _conversation) await _save(m);
+    }
+
     // Built once: the prompt and earlier turns must stay identical for the
     // whole tool loop, or providers reject the replayed reasoning.
     final system = buildSystemPrompt(
@@ -114,7 +123,7 @@ class ChatRepositoryImpl implements ChatRepository {
       } finally {
         // Also runs when the user presses stop, keeping the partial reply.
         if (buffer.isNotEmpty) {
-          await _save(text());
+          await save(text());
           saved = true;
         }
       }
@@ -144,7 +153,7 @@ class ChatRepositoryImpl implements ChatRepository {
         final result = await _toolbox.run(call);
         results.add(result);
         action = action.copyWith(functionResult: result.content);
-        await _save(action);
+        await save(action);
         yield action;
       }
       history.add(ToolResultsTurn(results));
@@ -286,6 +295,7 @@ $remembered''';
   @override
   ResultVoid clearHistory() async {
     try {
+      _conversation++;
       await chatDao.clearHistory();
       return const Right(null);
     } catch (e) {

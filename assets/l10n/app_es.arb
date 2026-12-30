@@ -219,5 +219,10 @@
   "errVoiceKey": "Clave API de Groq no válida. Revisa los ajustes de IA.",
   "errTranscription": "Falló la transcripción. Comprueba tu conexión.",
   "timerFocusDone": "Sesión de enfoque completada",
-  "timerBreakDone": "El descanso ha terminado"
+  "timerBreakDone": "El descanso ha terminado",
+  "reportReply": "Denunciar respuesta",
+  "reportBody": "El desarrollador recibe esta respuesta, el nombre del modelo y tu nota. No se envía nada más.",
+  "reportNote": "¿Qué está mal? (opcional)",
+  "reportSent": "Denuncia enviada. Gracias.",
+  "reportFailed": "No se pudo enviar la denuncia. Inténtalo de nuevo."
 }

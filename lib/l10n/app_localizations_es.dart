@@ -744,4 +744,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'El descanso ha terminado';
+
+  @override
+  String get reportReply => 'Denunciar respuesta';
+
+  @override
+  String get reportBody =>
+      'El desarrollador recibe esta respuesta, el nombre del modelo y tu nota. No se envía nada más.';
+
+  @override
+  String get reportNote => '¿Qué está mal? (opcional)';
+
+  @override
+  String get reportSent => 'Denuncia enviada. Gracias.';
+
+  @override
+  String get reportFailed =>
+      'No se pudo enviar la denuncia. Inténtalo de nuevo.';
 }

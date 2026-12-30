@@ -741,4 +741,20 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'विरामः समाप्तः';
+
+  @override
+  String get reportReply => 'उत्तरं निवेदयतु';
+
+  @override
+  String get reportBody =>
+      'विकासकः इदम् उत्तरं, प्रतिरूपस्य नाम, भवतः टिप्पणीं च प्राप्नोति। अन्यत् किमपि न प्रेष्यते।';
+
+  @override
+  String get reportNote => 'कः दोषः? (वैकल्पिकम्)';
+
+  @override
+  String get reportSent => 'निवेदनं प्रेषितम्। धन्यवादः।';
+
+  @override
+  String get reportFailed => 'निवेदनं प्रेषयितुं न शक्तम्। पुनः प्रयतताम्।';
 }

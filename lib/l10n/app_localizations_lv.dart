@@ -743,4 +743,20 @@ class AppLocalizationsLv extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Pauze ir beigusies';
+
+  @override
+  String get reportReply => 'Ziņot par atbildi';
+
+  @override
+  String get reportBody =>
+      'Izstrādātājs saņem šo atbildi, modeļa nosaukumu un tavu piezīmi. Nekas cits netiek nosūtīts.';
+
+  @override
+  String get reportNote => 'Kas nav kārtībā? (neobligāti)';
+
+  @override
+  String get reportSent => 'Ziņojums nosūtīts. Paldies.';
+
+  @override
+  String get reportFailed => 'Neizdevās nosūtīt ziņojumu. Mēģini vēlreiz.';
 }

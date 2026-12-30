@@ -746,4 +746,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Die Pause ist vorbei';
+
+  @override
+  String get reportReply => 'Antwort melden';
+
+  @override
+  String get reportBody =>
+      'Der Entwickler erhält diese Antwort, den Namen des Modells und deine Notiz. Sonst wird nichts gesendet.';
+
+  @override
+  String get reportNote => 'Was stimmt nicht? (optional)';
+
+  @override
+  String get reportSent => 'Meldung gesendet. Danke.';
+
+  @override
+  String get reportFailed =>
+      'Die Meldung konnte nicht gesendet werden. Versuche es erneut.';
 }

@@ -417,5 +417,10 @@
   "errVoiceKey": "Invalid Groq API key. Check AI settings.",
   "errTranscription": "Transcription failed. Check your connection.",
   "timerFocusDone": "Focus session complete",
-  "timerBreakDone": "Break is over"
+  "timerBreakDone": "Break is over",
+  "reportReply": "Report reply",
+  "reportBody": "The developer receives this reply, the model's name and your note. Nothing else is sent.",
+  "reportNote": "What is wrong? (optional)",
+  "reportSent": "Report sent. Thank you.",
+  "reportFailed": "Could not send the report. Try again."
 }

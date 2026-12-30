@@ -219,5 +219,10 @@
   "errVoiceKey": "Groq API 密钥无效。请检查 AI 设置。",
   "errTranscription": "转写失败。请检查网络连接。",
   "timerFocusDone": "专注时段已完成",
-  "timerBreakDone": "休息结束"
+  "timerBreakDone": "休息结束",
+  "reportReply": "举报回复",
+  "reportBody": "开发者会收到此回复、模型名称和您的备注，不会发送其他内容。",
+  "reportNote": "有什么问题？（可选）",
+  "reportSent": "举报已发送，谢谢。",
+  "reportFailed": "无法发送举报，请重试。"
 }

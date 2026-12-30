@@ -219,5 +219,10 @@
   "errVoiceKey": "Ugyldig Groq-API-nøkkel. Sjekk KI-innstillingene.",
   "errTranscription": "Transkripsjonen mislyktes. Sjekk tilkoblingen.",
   "timerFocusDone": "Fokusøkten er fullført",
-  "timerBreakDone": "Pausen er over"
+  "timerBreakDone": "Pausen er over",
+  "reportReply": "Rapporter svaret",
+  "reportBody": "Utvikleren mottar dette svaret, navnet på modellen og merknaden din. Ingenting annet sendes.",
+  "reportNote": "Hva er galt? (valgfritt)",
+  "reportSent": "Rapporten er sendt. Takk.",
+  "reportFailed": "Kunne ikke sende rapporten. Prøv igjen."
 }

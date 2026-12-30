@@ -742,4 +742,20 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Pertrauka baigėsi';
+
+  @override
+  String get reportReply => 'Pranešti apie atsakymą';
+
+  @override
+  String get reportBody =>
+      'Kūrėjas gauna šį atsakymą, modelio pavadinimą ir tavo pastabą. Daugiau niekas nesiunčiama.';
+
+  @override
+  String get reportNote => 'Kas negerai? (neprivaloma)';
+
+  @override
+  String get reportSent => 'Pranešimas išsiųstas. Ačiū.';
+
+  @override
+  String get reportFailed => 'Nepavyko išsiųsti pranešimo. Bandyk dar kartą.';
 }

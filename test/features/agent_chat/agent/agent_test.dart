@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:drift/native.dart';
@@ -42,6 +43,23 @@ class ScriptedApi extends ChatApiService {
   }
 }
 
+/// Sends one piece of text, then waits for [gate] before finishing.
+class GatedApi extends ChatApiService {
+  final gate = Completer<void>();
+
+  @override
+  Stream<LlmEvent> stream({
+    required String system,
+    required List<LlmTurn> history,
+    List<LlmTool> tools = const [],
+    int? maxTokens,
+  }) async* {
+    yield const LlmTextDelta('Private');
+    await gate.future;
+    yield const LlmCompleted(AssistantTurn(text: 'Private'));
+  }
+}
+
 LlmToolCall _call(String name, [Map<String, dynamic> args = const {}]) =>
     LlmToolCall(id: 'id-$name', name: name, arguments: args);
 
@@ -75,6 +93,30 @@ void main() {
     await toolbox.run(_call('create_task', {'title': title}));
     return (await all()).firstWhere((t) => t.title == title).id;
   }
+
+  test('a reply still running does not come back after clearing', () async {
+    final api = GatedApi();
+    final chatDao = ChatDao(db);
+    final repo = ChatRepositoryImpl(
+      chatApiService: api,
+      taskRepository: tasks,
+      pomodoroRepository: pomodoro,
+      memory: memory,
+      chatDao: chatDao,
+    );
+    final started = Completer<void>();
+    final sub = repo.sendMessage('Hello').listen((m) {
+      if (m.isStreaming && !started.isCompleted) started.complete();
+    });
+    await started.future;
+
+    unawaited(sub.cancel());
+    await repo.clearHistory();
+    api.gate.complete();
+    await pumpEventQueue();
+
+    expect(await chatDao.getMessageCount(), 0);
+  });
 
   group('tools', () {
     test('listed tasks carry IDs that update_task accepts', () async {

@@ -736,4 +736,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Break is over';
+
+  @override
+  String get reportReply => 'Report reply';
+
+  @override
+  String get reportBody =>
+      'The developer receives this reply, the model\'s name and your note. Nothing else is sent.';
+
+  @override
+  String get reportNote => 'What is wrong? (optional)';
+
+  @override
+  String get reportSent => 'Report sent. Thank you.';
+
+  @override
+  String get reportFailed => 'Could not send the report. Try again.';
 }

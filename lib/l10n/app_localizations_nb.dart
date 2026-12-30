@@ -742,4 +742,20 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Pausen er over';
+
+  @override
+  String get reportReply => 'Rapporter svaret';
+
+  @override
+  String get reportBody =>
+      'Utvikleren mottar dette svaret, navnet på modellen og merknaden din. Ingenting annet sendes.';
+
+  @override
+  String get reportNote => 'Hva er galt? (valgfritt)';
+
+  @override
+  String get reportSent => 'Rapporten er sendt. Takk.';
+
+  @override
+  String get reportFailed => 'Kunne ikke sende rapporten. Prøv igjen.';
 }

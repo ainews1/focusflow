@@ -722,4 +722,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get timerBreakDone => '休息结束';
+
+  @override
+  String get reportReply => '举报回复';
+
+  @override
+  String get reportBody => '开发者会收到此回复、模型名称和您的备注，不会发送其他内容。';
+
+  @override
+  String get reportNote => '有什么问题？（可选）';
+
+  @override
+  String get reportSent => '举报已发送，谢谢。';
+
+  @override
+  String get reportFailed => '无法发送举报，请重试。';
 }

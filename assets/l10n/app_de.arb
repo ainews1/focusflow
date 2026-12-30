@@ -219,5 +219,10 @@
   "errVoiceKey": "Ungültiger Groq-API-Schlüssel. Prüfe die KI-Einstellungen.",
   "errTranscription": "Transkription fehlgeschlagen. Prüfe deine Verbindung.",
   "timerFocusDone": "Fokus-Sitzung abgeschlossen",
-  "timerBreakDone": "Die Pause ist vorbei"
+  "timerBreakDone": "Die Pause ist vorbei",
+  "reportReply": "Antwort melden",
+  "reportBody": "Der Entwickler erhält diese Antwort, den Namen des Modells und deine Notiz. Sonst wird nichts gesendet.",
+  "reportNote": "Was stimmt nicht? (optional)",
+  "reportSent": "Meldung gesendet. Danke.",
+  "reportFailed": "Die Meldung konnte nicht gesendet werden. Versuche es erneut."
 }

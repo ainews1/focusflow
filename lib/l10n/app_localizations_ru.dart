@@ -741,4 +741,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'Перерыв окончен';
+
+  @override
+  String get reportReply => 'Пожаловаться на ответ';
+
+  @override
+  String get reportBody =>
+      'Разработчик получит этот ответ, название модели и ваш комментарий. Больше ничего не отправляется.';
+
+  @override
+  String get reportNote => 'Что не так? (необязательно)';
+
+  @override
+  String get reportSent => 'Жалоба отправлена. Спасибо.';
+
+  @override
+  String get reportFailed => 'Не удалось отправить жалобу. Попробуйте ещё раз.';
 }

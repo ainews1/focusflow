@@ -219,5 +219,10 @@
   "errVoiceKey": "Nederīga Groq API atslēga. Pārbaudiet MI iestatījumus.",
   "errTranscription": "Transkripcija neizdevās. Pārbaudiet savienojumu.",
   "timerFocusDone": "Fokusa sesija pabeigta",
-  "timerBreakDone": "Pauze ir beigusies"
+  "timerBreakDone": "Pauze ir beigusies",
+  "reportReply": "Ziņot par atbildi",
+  "reportBody": "Izstrādātājs saņem šo atbildi, modeļa nosaukumu un tavu piezīmi. Nekas cits netiek nosūtīts.",
+  "reportNote": "Kas nav kārtībā? (neobligāti)",
+  "reportSent": "Ziņojums nosūtīts. Paldies.",
+  "reportFailed": "Neizdevās nosūtīt ziņojumu. Mēģini vēlreiz."
 }

@@ -744,4 +744,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'La pause est terminée';
+
+  @override
+  String get reportReply => 'Signaler la réponse';
+
+  @override
+  String get reportBody =>
+      'Le développeur reçoit cette réponse, le nom du modèle et votre note. Rien d’autre n’est envoyé.';
+
+  @override
+  String get reportNote => 'Quel est le problème ? (facultatif)';
+
+  @override
+  String get reportSent => 'Signalement envoyé. Merci.';
+
+  @override
+  String get reportFailed => 'Impossible d’envoyer le signalement. Réessayez.';
 }

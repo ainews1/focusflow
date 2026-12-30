@@ -219,5 +219,10 @@
   "errVoiceKey": "Chiave API Groq non valida. Controlla le impostazioni IA.",
   "errTranscription": "Trascrizione non riuscita. Controlla la connessione.",
   "timerFocusDone": "Sessione di concentrazione completata",
-  "timerBreakDone": "La pausa è finita"
+  "timerBreakDone": "La pausa è finita",
+  "reportReply": "Segnala risposta",
+  "reportBody": "Lo sviluppatore riceve questa risposta, il nome del modello e la tua nota. Non viene inviato altro.",
+  "reportNote": "Cosa non va? (facoltativo)",
+  "reportSent": "Segnalazione inviata. Grazie.",
+  "reportFailed": "Impossibile inviare la segnalazione. Riprova."
 }

@@ -744,4 +744,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get timerBreakDone => 'De pauze is voorbij';
+
+  @override
+  String get reportReply => 'Antwoord melden';
+
+  @override
+  String get reportBody =>
+      'De ontwikkelaar ontvangt dit antwoord, de naam van het model en je opmerking. Verder wordt niets verzonden.';
+
+  @override
+  String get reportNote => 'Wat is er mis? (optioneel)';
+
+  @override
+  String get reportSent => 'Melding verzonden. Bedankt.';
+
+  @override
+  String get reportFailed =>
+      'De melding kon niet worden verzonden. Probeer het opnieuw.';
 }

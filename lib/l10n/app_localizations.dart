@@ -1453,6 +1453,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Break is over'**
   String get timerBreakDone;
+
+  /// No description provided for @reportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Report reply'**
+  String get reportReply;
+
+  /// No description provided for @reportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The developer receives this reply, the model\'s name and your note. Nothing else is sent.'**
+  String get reportBody;
+
+  /// No description provided for @reportNote.
+  ///
+  /// In en, this message translates to:
+  /// **'What is wrong? (optional)'**
+  String get reportNote;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Thank you.'**
+  String get reportSent;
+
+  /// No description provided for @reportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send the report. Try again.'**
+  String get reportFailed;
 }
 
 class _AppLocalizationsDelegate

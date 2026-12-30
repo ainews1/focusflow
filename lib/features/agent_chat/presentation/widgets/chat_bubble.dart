@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
+import 'package:focusflow/core/l10n/l10n.dart';
 import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 import 'package:focusflow/features/agent_chat/presentation/widgets/action_card.dart';
 
@@ -11,6 +12,7 @@ class ChatBubble extends StatelessWidget {
     required this.message,
     this.onActionTap,
     this.onConfirmDelete,
+    this.onReport,
     super.key,
   });
 
@@ -19,6 +21,9 @@ class ChatBubble extends StatelessWidget {
   /// Called when the user taps on an action card. Receives the function call.
   final void Function(AgentFunctionCall)? onActionTap;
   final VoidCallback? onConfirmDelete;
+
+  /// Shows a report button under finished assistant replies.
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +82,11 @@ class ChatBubble extends StatelessWidget {
                       : MarkdownBody(
                           data: message.content,
                           selectable: !message.isStreaming,
+                          // Never fetch images: the URL alone could carry the
+                          // user's data to a server the model was tricked into
+                          // naming.
+                          imageBuilder: (_, __, alt) =>
+                              Text(alt ?? '', style: style),
                           styleSheet:
                               MarkdownStyleSheet.fromTheme(theme).copyWith(
                             p: style,
@@ -87,6 +97,16 @@ class ChatBubble extends StatelessWidget {
                             ),
                           ),
                         ),
+            ),
+          if (onReport != null &&
+              call == null &&
+              !isUser &&
+              !message.isStreaming)
+            IconButton(
+              onPressed: onReport,
+              icon: const Icon(Icons.flag_outlined, size: 18),
+              color: scheme.onSurfaceVariant,
+              tooltip: context.l10n.reportReply,
             ),
         ],
       ),

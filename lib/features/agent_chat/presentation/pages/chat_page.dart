@@ -8,6 +8,7 @@ import 'package:focusflow/features/agent_chat/data/datasources/chat_api_service.
 import 'package:focusflow/features/agent_chat/data/datasources/providers/llm_provider.dart';
 import 'package:focusflow/features/agent_chat/domain/entities/chat_entity.dart';
 import 'package:focusflow/features/agent_chat/presentation/pages/llm_settings_page.dart';
+import 'package:focusflow/features/agent_chat/presentation/report_reply.dart';
 import 'package:focusflow/features/agent_chat/presentation/states/chat_state.dart';
 import 'package:focusflow/features/agent_chat/presentation/viewmodels/chat_viewmodel.dart';
 import 'package:focusflow/features/agent_chat/presentation/widgets/chat_bubble.dart';
@@ -186,6 +187,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                             onConfirmDelete: isTyping
                                 ? null
                                 : () => notifier.confirmDelete(message.id),
+                            onReport: reportUrl.isEmpty
+                                ? null
+                                : () =>
+                                    showReportDialog(context, message.content),
                           );
                         },
                       ),

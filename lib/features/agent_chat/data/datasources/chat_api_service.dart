@@ -54,11 +54,14 @@ class ChatApiService {
     await _prefs?.setString(_modelKey(selectedProviderType), model);
   }
 
+  /// Stores [key], or deletes the stored one when [key] is empty.
   Future<void> saveApiKey(LlmProviderType type, String key) async {
-    await _secureStorage.write(
-      key: llmProviderConfigs[type]!.apiKeyStorageKey,
-      value: key,
-    );
+    final storageKey = llmProviderConfigs[type]!.apiKeyStorageKey;
+    if (key.isEmpty) {
+      await _secureStorage.delete(key: storageKey);
+    } else {
+      await _secureStorage.write(key: storageKey, value: key);
+    }
   }
 
   Future<String?> getApiKey(LlmProviderType type) =>

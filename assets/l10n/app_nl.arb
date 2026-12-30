@@ -219,5 +219,10 @@
   "errVoiceKey": "Ongeldige Groq-API-sleutel. Controleer de AI-instellingen.",
   "errTranscription": "Transcriptie mislukt. Controleer je verbinding.",
   "timerFocusDone": "Focussessie voltooid",
-  "timerBreakDone": "De pauze is voorbij"
+  "timerBreakDone": "De pauze is voorbij",
+  "reportReply": "Antwoord melden",
+  "reportBody": "De ontwikkelaar ontvangt dit antwoord, de naam van het model en je opmerking. Verder wordt niets verzonden.",
+  "reportNote": "Wat is er mis? (optioneel)",
+  "reportSent": "Melding verzonden. Bedankt.",
+  "reportFailed": "De melding kon niet worden verzonden. Probeer het opnieuw."
 }

@@ -84,3 +84,7 @@ coverage/
 *.pyc
 *.class
 doc/api/
+
+# Builds
+releases/*.apk
+releases/*.aab

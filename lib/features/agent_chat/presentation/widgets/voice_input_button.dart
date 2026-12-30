@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -28,7 +29,8 @@ class VoiceInputButton extends StatefulWidget {
   State<VoiceInputButton> createState() => _VoiceInputButtonState();
 }
 
-class _VoiceInputButtonState extends State<VoiceInputButton> {
+class _VoiceInputButtonState extends State<VoiceInputButton>
+    with WidgetsBindingObserver {
   bool _isRecording = false;
   bool _isTranscribing = false;
 
@@ -41,10 +43,56 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
   String? _filePath;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// The microphone must not stay on once the app is out of sight.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused || !_isRecording) return;
+    setState(() => _isRecording = false);
+    unawaited(_discardRecording());
+  }
+
+  @override
   void dispose() {
-    _stopAll();
-    _recorder?.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    unawaited(_discardRecording());
     super.dispose();
+  }
+
+  /// Leaving mid-recording must not keep the audio on disk.
+  Future<void> _discardRecording() async {
+    final recorder = _recorder;
+    final path = _filePath;
+    _recorder = null;
+    _filePath = null;
+    _stopAll();
+    try {
+      await recorder?.stop();
+      await recorder?.dispose();
+    } catch (_) {}
+    if (path != null) _deleteFile(path);
+  }
+
+  static void _deleteFile(String path) {
+    try {
+      File(path).deleteSync();
+    } catch (_) {}
+  }
+
+  /// Removes recordings left behind when the app was killed.
+  static Future<void> _deleteOldRecordings(Directory dir) async {
+    try {
+      await for (final entry in dir.list()) {
+        if (entry is File &&
+            entry.uri.pathSegments.last.startsWith('focusflow_rec_')) {
+          _deleteFile(entry.path);
+        }
+      }
+    } catch (_) {}
   }
 
   void _stopAll() {
@@ -90,18 +138,25 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
 
   Future<void> _startRecording() async {
     final dir = await getTemporaryDirectory();
+    await _deleteOldRecordings(dir);
     final ext = _isLinux ? 'wav' : 'm4a';
     final path =
         '${dir.path}/focusflow_rec_${DateTime.now().millisecondsSinceEpoch}.$ext';
 
+    // Set first, so leaving the page while the recorder starts cleans up too.
+    _filePath = path;
     if (_isLinux) {
       await _startLinuxRecording(path);
     } else if (!await _startMobileRecording(path)) {
+      _filePath = null;
       return;
     }
 
-    if (!mounted) return;
-    _filePath = path;
+    if (!mounted) {
+      _filePath = path;
+      await _discardRecording();
+      return;
+    }
     setState(() => _isRecording = true);
   }
 
@@ -150,7 +205,10 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
 
     final path = _filePath;
     _filePath = null;
-    if (!mounted) return;
+    if (!mounted) {
+      if (path != null) _deleteFile(path);
+      return;
+    }
     final l10n = context.l10n;
 
     if (path == null || !File(path).existsSync()) {
@@ -162,9 +220,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     final size = File(path).lengthSync();
     if (size < 1000) {
       _snack(l10n.recordingTooShort);
-      try {
-        File(path).deleteSync();
-      } catch (_) {}
+      _deleteFile(path);
       setState(() => _isTranscribing = false);
       return;
     }
@@ -181,9 +237,7 @@ class _VoiceInputButtonState extends State<VoiceInputButton> {
     } catch (e) {
       _snack(l10n.transcriptionError('$e'));
     } finally {
-      try {
-        File(path).deleteSync();
-      } catch (_) {}
+      _deleteFile(path);
       if (mounted) setState(() => _isTranscribing = false);
     }
   }
